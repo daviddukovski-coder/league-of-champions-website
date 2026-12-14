@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Bebas;src:url(bebas-neue-400-latin.woff2)}
+@font-face{font-family:Poppins;font-weight:500;src:url(poppins-500-latin.woff2)}
+@font-face{font-family:Poppins;font-weight:600;src:url(poppins-600-latin.woff2)}
+@font-face{font-family:Poppins;font-weight:700;src:url(poppins-700-latin.woff2)}
+:root{--navy:#0b0d63;--cyan:#00f2ff;--tier:#00f2ff;--pad:64px}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--navy)}
+.poster{position:relative;width:1080px;height:1350px;overflow:hidden;font-family:Poppins;color:#fff}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Abdunkeln nur dort, wo Text steht – Foto bleibt in Originalfarben */
+.shade-top{position:absolute;left:0;right:0;top:0;height:260px;background:linear-gradient(rgba(6,7,50,.72),rgba(6,7,50,0))}
+.shade-bottom{position:absolute;left:0;right:0;bottom:0;height:820px;
+  background:linear-gradient(to bottom,rgba(11,13,99,0) 0%,rgba(11,13,99,.55) 22%,rgba(11,13,99,.92) 42%,var(--navy) 55%)}
+.top{position:absolute;top:var(--pad);left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center}
+.top img{width:112px;height:112px}
+.season{text-align:right}
+.season b{display:block;font-family:Bebas;font-weight:400;font-size:44px;letter-spacing:.06em;line-height:1}
+.season span{display:block;font-weight:600;font-size:15px;letter-spacing:.22em;opacity:.85;margin-top:6px}
+.block{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad)}
+.meta{display:flex;align-items:center;gap:18px;font-weight:600;font-size:20px;letter-spacing:.2em}
+.tier{background:var(--tier);color:var(--navy);font-weight:700;padding:9px 16px 7px;letter-spacing:.14em}
+.meta .rule{flex:1;height:2px;background:rgba(255,255,255,.35)}
+.city{font-family:Bebas;font-weight:400;line-height:.86;white-space:nowrap;margin:26px 0 6px -6px;letter-spacing:.005em;height:262px;display:flex;align-items:flex-end}
+.region{font-weight:600;font-size:24px;letter-spacing:.26em;color:var(--tier)}
+.info{display:grid;grid-template-columns:1fr 1fr;margin-top:40px;border-top:2px solid rgba(255,255,255,.35)}
+.info div{padding-top:22px}
+.info div+div{padding-left:36px;border-left:2px solid rgba(255,255,255,.35)}
+.info small{display:block;font-weight:600;font-size:15px;letter-spacing:.24em;opacity:.7;margin-bottom:8px}
+.info strong{font-family:Bebas;font-weight:400;font-size:58px;line-height:1;letter-spacing:.02em}
+.foot{display:flex;align-items:center;gap:34px;margin-top:44px;padding-top:26px;border-top:2px solid rgba(255,255,255,.15)}
+.foot small{font-weight:600;font-size:13px;letter-spacing:.24em;opacity:.6}
+.foot .bolao{height:34px}.foot .mikasa{height:30px}
+.foot .tag{margin-left:auto;font-weight:500;font-size:18px;opacity:.75}
+</style></head>
+<body><div class="poster">
+  <img class="photo" id="photo">
+  <div class="shade-top"></div><div class="shade-bottom"></div>
+  <div class="top">
+    <img src="flc-logo-white.png" alt="">
+    <div class="season"><b id="season"></b><span>FOOTVOLLEY LEAGUE OF CHAMPIONS</span></div>
+  </div>
+  <div class="block">
+    <div class="meta"><span class="tier" id="tier"></span><span class="rule"></span><span id="stop"></span></div>
+    <div class="city" id="city"></div>
+    <div class="region" id="region"></div>
+    <div class="info">
+      <div><small>DATES</small><strong id="dates"></strong></div>
+      <div><small>REGISTRATION OPEN</small><strong id="url"></strong></div>
+    </div>
+    <div class="foot">
+      <small>PRESENTED BY</small>
+      <img class="bolao" src="bolao-white.png" alt=""><img class="mikasa" src="mikasa-white.png" alt="">
+      <span class="tag">#footvolleyeverywhere</span>
+    </div>
+  </div>
+</div>
+<script>
+const p=new URLSearchParams(location.search);
+const TIER={'100':'#00f2ff','500':'#c9d3dc','1000':'#f2c14e'};
+document.documentElement.style.setProperty('--tier',TIER[p.get('tier')]||'#00f2ff');
+const photo=document.getElementById('photo');photo.src=p.get('photo');photo.style.objectPosition=p.get('pos')||'50% 50%';
+for(const k of ['season','stop','city','region','dates','url'])document.getElementById(k).textContent=p.get(k);
+document.getElementById('tier').textContent='LOC '+p.get('tier');
+// Stadtname füllt immer exakt die Breite (max. 300px hoch) – egal wie lang
+document.fonts.ready.then(()=>{const c=document.getElementById('city');const W=1080-128+12;let s=300;c.style.fontSize=s+'px';
+  if(c.scrollWidth>W){s=Math.floor(s*W/c.scrollWidth);c.style.fontSize=s+'px'}
+  document.body.dataset.ready=1});
+</script>
+</body></html>
