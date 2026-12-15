@@ -885,6 +885,10 @@
   .reg-options-chev { flex:none; width:10px; height:10px; margin:-4px 6px 0 0; border:solid var(--cyan); border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform 0.2s; }
   .reg-options details[open] .reg-options-chev { transform:rotate(225deg); margin-top:6px; }
   @media (prefers-reduced-motion:reduce) { .reg-options-chev { transition:none; } }
+  .reg-total { margin:-4px 0 16px; font-weight:700; color:var(--cyan); }
+  .reg-total:empty { margin:0; }
+  .reg-option-note { font-size:12px; line-height:1.35; max-width:260px; white-space:normal; }
+  #paymentStep .reg-options { margin:16px 0; }
   .glance-venue { color:#fff; font-weight:600; }
   .glance-venue::after { content:'\A'; white-space:pre; }
   .reg-options ul { list-style:none; margin:0; padding:0; }
@@ -5941,6 +5945,16 @@ var CLUBS = [
     'detail.feeLabel': 'Entry fee',
     'detail.feeFrom': 'from {fee}',
     'detail.perPerson': 'per person',
+    'detail.resumeTextManual': 'Your team is registered provisionally. Your spot is confirmed as soon as your payment has arrived.',
+    'detail.resumeBtnManual': 'Show payment details',
+    'register.pendingTextManual': 'Your team is on the list. Please pay by PayPal or Revolut – your spot is confirmed as soon as the payment has arrived.',
+    'register.optionMine': 'Your option *',
+    'register.optionPartner': "Partner's option *",
+    'register.optionTeam': 'Registration option *',
+    'register.optionChoose': 'Please choose …',
+    'register.optionTotal': 'Total for your team: {total}',
+    'register.totalLabel': 'Total',
+    'register.optionMissing': 'Please choose a registration option for both players.',
     'detail.regOptions': 'Registration options',
     'detail.payment': 'Payment',
     'detail.payNote': "Payment is required for your team's registration to be confirmed. Please write both players' names and your option in the payment note.",
@@ -6532,7 +6546,11 @@ var CLUBS = [
       'landing.subtitle': '17 Stopps, drei Formate, Hunderte Teams im Kampf um den Titel der League of Champions. Erstelle dein Konto und sichere dir deinen Platz im Sand.',
       'landing.registerBtn': 'Registrieren', 'landing.loginBtn': 'Anmelden', 'landing.browseLink': 'Turniere ansehen →', 'landing.browseBtnLoggedIn': 'Turniere ansehen',
       'home.headline': 'Europas größte Footvolley-Tour', 'home.tabUpcoming': 'Kommende Turniere', 'home.noUpcoming': 'Die Saison 2026 ist abgeschlossen. Die nächsten Turniere erscheinen hier, sobald der neue Kalender da ist.', 'home.tabPast': 'Vergangene Turniere',
-      'detail.backLink': '← Alle Turniere', 'detail.formatLabel': 'Format', 'detail.feeLabel': 'Startgeld', 'detail.feeFrom': 'ab {fee}', 'detail.perPerson': 'pro Person', 'detail.regOptions': 'Anmelde-Optionen', 'detail.payment': 'Zahlung', 'detail.payNote': 'Dein Team ist erst nach der Zahlung fix angemeldet. Bitte schreib beide Spielernamen und eure Option in den Verwendungszweck.', 'detail.deadlineLabel': 'Anmeldeschluss', 'detail.divisionsLabel': 'Kategorien',
+      'detail.backLink': '← Alle Turniere', 'detail.formatLabel': 'Format', 'detail.feeLabel': 'Startgeld', 'detail.feeFrom': 'ab {fee}', 'detail.perPerson': 'pro Person',
+      'detail.resumeTextManual': 'Dein Team ist vorläufig angemeldet. Der Platz ist fix, sobald eure Zahlung angekommen ist.', 'detail.resumeBtnManual': 'Zahlungsdaten anzeigen',
+      'register.pendingTextManual': 'Dein Team steht auf der Liste. Bitte zahlt per PayPal oder Revolut – der Platz ist fix, sobald die Zahlung angekommen ist.',
+      'register.optionMine': 'Deine Option *', 'register.optionPartner': 'Option des Partners *', 'register.optionTeam': 'Anmelde-Option *', 'register.optionChoose': 'Bitte wählen …',
+      'register.optionTotal': 'Gesamt für euer Team: {total}', 'register.totalLabel': 'Gesamt', 'register.optionMissing': 'Bitte wählt für beide Spieler eine Option.', 'detail.regOptions': 'Anmelde-Optionen', 'detail.payment': 'Zahlung', 'detail.payNote': 'Dein Team ist erst nach der Zahlung fix angemeldet. Bitte schreib beide Spielernamen und eure Option in den Verwendungszweck.', 'detail.deadlineLabel': 'Anmeldeschluss', 'detail.divisionsLabel': 'Kategorien',
       'detail.venueHeading': 'Veranstaltungsort', 'detail.venueAddressLabel': 'Adresse', 'detail.venueMapLabel': 'Karte', 'detail.venueMapLinkText': 'In Maps öffnen ↗', 'detail.venueParkingLabel': 'Parken', 'detail.venueChangingLabel': 'Umkleiden', 'detail.glanceHeading': 'Auf einen Blick', 'detail.whenLabel': 'Wann', 'detail.whereLabel': 'Wo', 'detail.teamsLabel': 'Angemeldete Teams', 'detail.daysLeft': 'Noch {n} Tage', 'detail.lastDay': 'Heute letzter Tag', 'detail.regClosed': 'Geschlossen', 'detail.directions': 'Route planen ↗', 'detail.share': 'Teilen', 'detail.linkCopied': 'Link kopiert', 'schedule.now': 'Jetzt', 'bg.button': "Turnierbaum-Grafik", 'bg.title': "Turnierbaum-Grafik", 'bg.fTitle': "Titel", 'bg.fSub': "Datum / Untertitel", 'bg.fTag': "Zeile unten", 'bg.fHash': "Hashtag", 'bg.sponsors': "Sponsor-Logos oben zeigen", 'bg.note': "Transparent: weiche Verläufe oben und unten, die Mitte bleibt frei für dein eigenes Foto dahinter.", 'bg.create': "Grafik erstellen", 'bg.again': "Nochmal erstellen", 'bg.notReady': "Für die Grafik braucht der Turnierbaum ein einzelnes Finale mit zwei Halbfinals davor.", 'team.meet': "Das Team kennenlernen", 'team.footerLink': "Das Team", 'team.edit': "Bearbeiten", 'team.moveUp': "Nach oben", 'team.remove': "Entfernen", 'team.add': "+ Person hinzufügen", 'team.addHint': "Nur für dich sichtbar: Füge die Menschen hinter der Tour hinzu – Name, Rolle, Foto.", 'team.fName': "Name", 'team.fRole': "Rolle", 'team.fText': "Kurzer Text", 'team.fPhoto': "Foto", 'team.save': "Speichern", 'team.cancel': "Abbrechen", 'team.nameNeeded': "Bitte einen Namen eingeben.", 'team.removeConfirm': "{name} von der Team-Seite entfernen?", 'team.storyTitle': "Wer wir sind", 'team.storyText': "Bolao ist eine Footvolley-Marke von Spielern für Spieler. Wir spielen, organisieren Turniere und machen die Ausrüstung – und mit der League of Champions geben wir der europäischen Footvolley-Szene eine gemeinsame Bühne.", 'team.story1': "Selbst Spieler – wir wissen, was ein gutes Turnier ausmacht.", 'team.story2': "Alles aus einem Team: Tour, Ranking, Plattform und Ausrüstung.", 'team.story3': "Gemeinsam mit Vereinen in ganz Europa – für eine wachsende Community.", 'team.peopleTitle': "Die Menschen", 'team.doesTitle': "Was Bolao macht", 'team.do_tour': "League of Champions", 'team.do_tour_text': "Die Tour quer durch Europa – Stopps, Ranking und die Finals zum Saisonende.", 'team.do_tour_cta': "Über die Tour", 'team.do_shop': "bolao.shop", 'team.do_shop_text': "Bälle, Sungas, Shirts und mehr – die Ausrüstung der Tour.", 'team.do_shop_cta': "Zum Shop", 'team.do_ig': "@bolaosports", 'team.do_ig_text': "Hinter den Kulissen, Highlights und News aus der Footvolley-Welt.", 'team.do_ig_cta': "Folgen", 'team.ctaTitle': "Sprich mit uns", 'team.ctaText': "Vereine, Ausrichter, Partner oder Spieler mit Ideen – wir freuen uns, von dir zu hören.", 'landing.moreInfo': "Mehr Infos", 'about.footerLink': "Über die Tour", 'about.kicker': "Über die Tour", 'about.title': "Eine Tour. Europas beste Footvolley-Teams.", 'about.text': "Die League of Champions ist eine Footvolley-Tour quer durch Europa: eine Saison, viele Stopps, ein Ranking. Jedes Turnier zählt – vom LoC 100 in deiner Stadt bis zu den Finals am Saisonende.", 'about.howToJoin': "So machst du mit", 'about.ctaJoin': "Account erstellen", 'about.seasonStats': "Saison {year} in Zahlen", 'about.howTitle': "So funktioniert die Tour", 'about.p_tour': "Stopps in ganz Europa", 'about.p_tour_text': "Jede Saison reist die Tour durch Europa. Jeder Stopp ist ein eigenes Turnier, organisiert gemeinsam mit Vereinen vor Ort.", 'about.p_ranking': "Ein Ranking", 'about.p_ranking_text': "Ergebnisse bringen Ranking-Punkte – für Spieler und ihre Vereine, im Herren- und Damen-Ranking. Das Ranking zeigt, wer die Saison anführt.", 'about.p_format': "2 gegen 2 im Sand", 'about.p_format_text': "Zweierteams spielen Gruppenphasen, Swiss-Runden und K.-o.-Brackets. Kategorien für Herren und Damen, bei größeren Stopps mit Quali und Hauptbewerb.", 'about.p_live': "Live, überall", 'about.p_live_text': "Turnierbäume, Spielpläne und Ergebnisse aktualisieren sich live – am Handy und auf den Bildschirmen an den Courts. Folge deinem Team und verpasse kein Spiel.", 'about.tierTitle': "Die Kategorien", 'about.tierText': "Jedes Turnier hat eine Kategorie. Je höher die Kategorie, desto mehr Ranking-Punkte gibt es.", 'about.t_100': "Der Einstieg – lokale Turniere, perfekt für deinen ersten Tour-Stopp.", 'about.t_500': "Größere Felder, mehr Punkte – das Rückgrat der Saison.", 'about.t_1000': "Die großen Stopps mit den stärksten Teams Europas.", 'about.t_finals': "Das Saisonende: Die besten Teams des Jahres treffen sich bei den Finals.", 'about.tierCount': "{n} in {year}", 'about.tierCountOne': "{n} in {year}", 'about.whyTitle': "Warum die League of Champions", 'about.whyText': "Footvolley wächst in Europa rasant – aber Turniere waren verstreut und Ergebnisse gingen verloren. Die League of Champions verbindet sie: eine Bühne, ein Ranking, eine Community.", 'about.why1': "Eine echte Bühne für Spieler und Teams – mit Ergebnissen, die die ganze Saison zählen.", 'about.why2': "Vereine wachsen gemeinsam: Jeder Stopp entsteht mit Vereinen und ihrer Community vor Ort.", 'about.why3': "Footvolley sichtbar machen: Live-Ergebnisse, Grafiken und Videos für jeden Spieler zum Teilen.", 'about.joinTitle': "So machst du mit", 'about.s_account': "Account erstellen", 'about.s_account_text': "Dein Spielerprofil mit Verein, Foto und Statistiken – dauert eine Minute.", 'about.s_partner': "Partner finden", 'about.s_partner_text': "Spiel mit deinem Partner – oder finde einen in der Spielerbörse jedes Turniers.", 'about.s_register': "Für einen Stopp anmelden", 'about.s_register_text': "Turnier aussuchen, Kategorie wählen und dein Team online anmelden.", 'about.s_play': "Spielen und aufsteigen", 'about.s_play_text': "Jedes Spiel bringt Punkte für dich und deinen Verein. Verfolge den Live-Turnierbaum und sieh zu, wie du im Ranking steigst.", 'about.questions': "Fragen?", 'about.questionsText': "Schreib uns – wir helfen gern bei Anmeldungen, Vereinen oder wenn du einen Tour-Stopp ausrichten willst.", 'brand.presentedBy': "Präsentiert von", 'brand.previewing': "Vorschau: präsentiert von {name}", 'brand.endPreview': "Vorschau beenden", 'brand.panelTitle': "Präsentierende Marke", 'brand.fab': "Branding", 'brand.partner': "Partner", 'brand.uploadLogo': "Partner-Logo hochladen (PNG/SVG)", 'brand.partnerName': "Name des Partners", 'brand.partnerUrl': "Website des Partners", 'brand.invert': "Dunkles Logo – weiß anzeigen", 'brand.visitorsSee': "Besucher sehen: {name}", 'brand.onlyYou': "diese Vorschau siehst nur du", 'brand.publish': "{name} für alle veröffentlichen", 'brand.backToBolao': "Zurück zu Bolao", 'brand.allSpots': "Alle Marken- & Werbestellen", 'brand.partnerPage': "Partner-Seite", 'brand.saving': "Wird gespeichert…", 'brand.saveError': "Speichern fehlgeschlagen. Bitte nochmal versuchen.", 'brand.logoError': "Dieses Logo konnte nicht gelesen werden. Versuch es mit PNG oder SVG.", 'brand.becomePartner': "Partner werden", 'shop.officialBall': "Offizieller Ball", 'shop.catLoc': "LoC-Kollektion", 'shop.catSunga': "Footvolley-Sunga", 'shop.catApparel': "Bolao-Bekleidung", 'shop.catBag': "Bolao-Tasche", 'shop.ballLine': "Ball der Tour", 'shop.shopNow': "Jetzt shoppen", 'shop.ticketAria': "im bolao.shop", 'shop.campaignTitle': "Gespielt mit dem offiziellen Ball.", 'shop.campaignText': "Jedes Spiel der League of Champions wird mit dem Mikasa FT-5 gespielt. Hol dir den Ball der Tour im bolao.shop.", 'team.kicker': "Präsentiert von Bolao", 'team.title': "Das Team hinter der Tour", 'team.text': "Die League of Champions wird präsentiert von Bolao – einer Footvolley-Marke von Spielern für Spieler. Das Team hinter Bolao baut die Tour, das Ranking und diese Plattform, damit Europas beste Teams eine Bühne haben, die ihrem Spiel gerecht wird.", 'team.changePhoto': "Foto ändern", 'team.photoAlt': "Das Bolao-Team", 'kit.title': "Dein Trikot gestalten", 'kit.intro': "Dein Turnier-Trikot von Bolao: Design, Farben und Verein wählen – wir machen es für dich.", 'kit.front': "Vorne", 'kit.back': "Hinten", 'kit.design': "Design", 'kit.color1': "Hauptfarbe", 'kit.color2': "Zweitfarbe", 'kit.color3': "Akzent", 'kit.custom': "Eigene Farbe", 'kit.club': "Vereinslogo", 'kit.noClub': "Kein Verein", 'kit.name': "Name (hinten)", 'kit.number': "Nummer", 'kit.text': "Schriftzug vorne", 'kit.textPh': "z. B. dein Team oder deine Stadt", 'kit.showClub': "Vereinslogo auf der Brust", 'kit.showLoc': "League-of-Champions-Logo", 'kit.request': "Trikot anfragen", 'kit.download': "PNG herunterladen", 'kit.copyLink': "Link kopieren", 'kit.note': "Vereinslogos kommen aus der offiziellen Vereinsliste. Anfragen gehen ans Bolao-Team.", 'kit.linkCopied': "Link kopiert.", 'kit.downloaded': "PNG gespeichert.", 'kit.mailOpened': "Deine Mail-App ist mit allen Details geöffnet.", 'kit.mailSubject': "Trikot-Anfrage – League of Champions", 'kit.mailIntro': "Hallo Bolao-Team, ich möchte dieses Trikot bestellen:", 'kit.d_gradient': "Verlauf", 'kit.d_stripes': "Streifen", 'kit.d_pinstripe': "Linien", 'kit.d_chevron': "Chevron", 'kit.d_split': "Geteilt", 'kit.d_wave': "Welle", 'kit.d_dots': "Punkte", 'kit.playerKicker': "Spieler-Trikot · bolao.shop", 'kit.playerTitle': "Das Trikot von {name}", 'kit.playerText': "Die offiziellen Spieler-Trikots kommen bald in den bolao.shop. Bis dahin: gestalte dein eigenes im Stil des Spielers.", 'kit.designOwn': "Eigenes gestalten", 'kit.regTitle': "Bereit für {city}? Dein Turnier-Kit", 'kit.regKitKicker': "Dein Trikot", 'kit.regKitTitle': "Team-Trikot von Bolao", 'partner.kicker': "Partnerschaft", 'partner.title': "Deine Marke auf Europas Footvolley-Tour.", 'partner.text': "Werde präsentierender Partner der League of Champions: auf der Website, jeder Share-Grafik, den Ranking-Videos, den Court-Bildschirmen und den Trikots – bei jedem Stopp der Saison.", 'partner.contact': "Kontakt aufnehmen", 'partner.tryCta': "Mit eigenem Logo testen", 'partner.foundedBy': "Präsentiert von", 'partner.reach': "Reichweite", 'partner.tryTitle': "Sieh deine Marke auf der Tour", 'partner.tryText': "Lade dein Logo hoch – jede Vorschau unten zeigt es sofort. Nichts wird gespeichert oder veröffentlicht.", 'partner.wholeSite': "Ganze Seite ansehen", 'partner.reset': "Zurücksetzen", 'partner.tryDone': "Dein Logo ist jetzt in jeder Vorschau.", 'partner.prevWebsite': "Website", 'partner.prevWebsiteText': "„Präsentiert von“ im Hero, bei jedem Turnier, im Live-Ticker und im Spielplan.", 'partner.prevGraphics': "Share-Grafiken", 'partner.prevGraphicsText': "Spielerkarten, Turnier- und Team-Grafiken – von Spielern und Vereinen gepostet.", 'partner.prevStory': "Instagram-Story", 'partner.prevStoryText': "Jede Grafik gibt es auch als 9:16-Story.", 'partner.prevCourt': "Court-Bildschirme", 'partner.prevCourtText': "Live-Ergebnisse auf den Bildschirmen an jedem Court.", 'partner.prevKit': "Trikots", 'partner.prevKitText': "Dein Logo auf der Brust der Tour-Trikots.", 'partner.packages': "Partner-Pakete", 'partner.onRequest': "Preis auf Anfrage", 'partner.pkg_title': "Titelpartner", 'partner.pkg_title_kicker': "Präsentiert von", 'partner.pkg_tour': "Tour-Partner", 'partner.pkg_tour_kicker': "Alle Stopps", 'partner.pkg_event': "Event-Partner", 'partner.pkg_event_kicker': "Ein Stopp", 'partner.pkg_supplier': "Offizieller Ausrüster", 'partner.pkg_supplier_kicker': "Produkt", 'partner.inc_presented': "„Präsentiert von“ auf der ganzen Website", 'partner.inc_graphics': "Logo auf jeder Share-Grafik", 'partner.inc_video': "Logo in den Ranking-Videos", 'partner.inc_court': "Logo auf allen Court-Bildschirmen", 'partner.inc_jersey': "Logo auf den Tour-Trikots", 'partner.inc_ig': "Instagram-Features", 'partner.inc_allEvents': "Logo bei jedem Stopp der Saison", 'partner.inc_live': "Live-Ticker und Turnierbäume", 'partner.inc_schedule': "Spielplan-Grafiken", 'partner.inc_oneEvent': "Branding eines Turniers", 'partner.inc_onsite': "Präsenz vor Ort", 'partner.inc_eventPages': "Turnierseite und ihre Grafiken", 'partner.inc_product': "Dein Produkt als „offizielles“ Produkt", 'partner.inc_shopTicket': "Produkt-Ticket im Tour-Ring", 'partner.inc_kit': "Platz im Trikot-Designer", 'partner.ctaTitle': "Lass uns reden.", 'partner.ctaText': "Erzähl uns von deiner Marke – wir stellen ein Paket für die Saison zusammen.", 'partner.mailSubject': "Partnerschaft – League of Champions", 'bpv.title': "Marken- & Werbestellen", 'bpv.intro': "Alle Stellen, an denen Bolao (oder ein Hauptpartner) und der Bolao-Shop auftauchen – oben die präsentierende Marke wechseln, und jede Stelle zieht mit.", 'bpv.brandSpots': "„Präsentiert von“-Stellen", 'bpv.shopSpots': "Bolao-Shop-Stellen", 'bpv.live': "Aktiv", 'bpv.off': "Aus", 'bpv.showForAll': "Für alle Besucher zeigen", 'bpv.open': "Auf der Seite ansehen", 'bpv.hero': "Startseite (Hero)", 'bpv.heroText': "„Präsentiert von“ direkt im Hero, neben der Überschrift.", 'bpv.graphics': "Alle Share-Grafiken", 'bpv.graphicsText': "Spielerkarte, Champion-Ticket, Turnier-, Team-, Vergleichs- und Spielplan-Grafik tragen „presented by“ in der Fußzeile.", 'bpv.court': "Court-Bildschirme", 'bpv.courtText': "Die großen Bildschirme an jedem Court zeigen die Marke oben in der Leiste.", 'bpv.liveText': "Unter dem Titel jedes Live-Turnierbaums und Spielplans.", 'bpv.footer': "Footer", 'bpv.footerText': "„Präsentiert von“ mit Links zu Bolao, Shop, Instagram und Partner-Seite.", 'bpv.video': "Ranking-Videos", 'bpv.videoText': "„Presented by“ unten in jedem Ranking-Video.", 'bpv.team': "Das Team hinter der Tour", 'bpv.teamText': "Bereich auf der Startseite: das Team hinter der Tour (Foto und Text im Edit-Modus änderbar).", 'bpv.partnerPage': "Partner-Seite", 'bpv.partnerPageText': "Für Sponsoren: echte Reichweite, Pakete und Live-Vorschau mit eigenem Logo.", 'bpv.ticket': "Ticket im Tour-Ring", 'bpv.ticketText': "Der offizielle Ball fährt als eigenes Ticket im Tour-Ring mit.", 'bpv.reg': "Nach der Anmeldung", 'bpv.regText': "Auf der Bestätigung: das Turnier-Kit (mit Verein und Trikotname vorausgefüllt) und der Ball.", 'bpv.profile': "Spielerprofil", 'bpv.profileText': "Das Trikot des Spielers mit seinem Namen – „bald im bolao.shop“, bis die Trikots gelistet sind.", 'bpv.kit': "Trikot-Designer", 'bpv.kitText': "Vereinslogo, Name, Nummer, Schriftzug, Farben und Designs – Anfrage geht per Mail an Bolao.", 'bpv.rail': "Seitenbanner", 'bpv.railText': "Eine schmale Karte neben dem Inhalt auf großen Bildschirmen (Ranking, Turniere, Profile). Auf dem Handy ausgeblendet.", 'bpv.campaign': "Kampagne auf der Startseite", 'bpv.campaignText': "Ein großes Produkt-Band auf der Startseite zwischen Tour und Ranking Leaders.", 'kit.footerLink': "Trikot gestalten", 'rv.button': 'Ranking-Video', 'rv.title': 'Ranking-Video', 'rv.what': 'Ranking', 'rv.division': 'Kategorie', 'rv.places': 'Plätze', 'rv.quality': 'Qualität', 'rv.background': 'Hintergrund', 'rv.bgDesign': 'LoC-Design', 'rv.bgPhoto': 'Eigenes Foto', 'rv.bgTransparent': 'Transparent', 'rv.webmNote': 'transparente Videos sind WebM (für Videoschnitt-Apps, nicht zum direkten Posten)', 'rv.pickPhoto': 'Foto wählen', 'rv.demoNote': 'DEMO: noch keine Punkte pro Turnier, die heutigen Gesamtpunkte werden auf die Saison verteilt.', 'rv.create': 'Video erstellen', 'rv.again': 'Nochmal erstellen', 'rv.preparing': 'Wird vorbereitet…', 'rv.rendering': 'Wird gerendert…', 'rv.download': 'Herunterladen', 'rv.error': 'Das Video konnte nicht erstellt werden.', 'search.label': 'Suche', 'search.short': 'Suche', 'search.placeholder': 'Spieler, Vereine, Turniere suchen…', 'search.players': 'Spieler', 'search.clubs': 'Vereine', 'search.tournaments': 'Turniere', 'search.none': 'Nichts gefunden.', 'appbar.label': 'App-Navigation', 'appbar.home': 'Start', 'appbar.me': 'Ich', 'install.title': 'League of Champions als App', 'install.text': 'Auf dem Homescreen, im Vollbild, einen Tipp entfernt.', 'install.ios': 'Tippe auf Teilen und dann „Zum Home-Bildschirm“.', 'install.btn': 'Installieren', 'install.dismiss': 'Später', 'install.footer': 'App installieren', 'profile.partners': 'Partner', 'profile.follow': 'Folgen', 'profile.following': 'Gefolgt', 'profile.follower': 'Follower', 'profile.followers': 'Follower', 'profile.followingHeading': 'Du folgst', 'holo.season': 'Saison-Nr. 1', 'holo.kicker': 'Hall of Fame', 'holo.ticketBtn': 'Champion-Ticket', 'holo.finals': 'Finals-Champion', 'holo.champ': 'Champion', 'holo.titleOne': '{n} Turnier gewonnen', 'holo.titles': '{n} Turniere gewonnen', 'club.kicker': 'Verein', 'club.playersMen': 'Spieler · Herren', 'club.playersWomen': 'Spielerinnen · Damen', 'club.tournaments': 'Turniere', 'club.noTournaments': 'Noch keine Turniere mit diesem Verein.', 'club.team': 'Team', 'club.teams': 'Teams', 'club.place': 'Platz {n}', 'compare.open': 'Spieler vergleichen', 'compare.close': 'Vergleich schließen', 'compare.pick': 'Spieler suchen…', 'compare.rank': 'Platz', 'compare.points': 'Punkte', 'compare.tournaments': 'Turniere', 'compare.titles': 'Titel', 'compare.wins': 'Gewonnene Spiele', 'compare.winRate': 'Siegquote', 'compare.h2h': 'Direkter Vergleich', 'ranking.moveNew': 'Neu im Ranking', 'ranking.moveSame': 'Gleicher Platz wie vorher', 'ranking.moveWas': 'Vor dem letzten Turnier Platz {n}', 'court.open': 'Court-Anzeige (für einen Bildschirm am Court)', 'court.upNext': 'Als Nächstes', 'court.done': 'Alle Spiele gespielt', 'court.nothing': 'Keine Spiele auf diesem Court', 'court.exit': 'Zurück zum Spielplan', 'myteam.follow': 'Deinem Team folgen…', 'myteam.liveNow': 'Läuft gerade', 'myteam.next': 'Nächstes Spiel', 'myteam.done': 'Alle Spiele gespielt', 'myteam.noMatches': 'Noch keine Spiele angesetzt', 'myteam.onlyMine': 'Nur meine Spiele', 'myteam.change': 'Anderes Team wählen', 'myteam.graphic': 'Grafik teilen', 'detail.copyLink': 'Link kopieren', 'detail.creatingGraphic': 'Grafik wird erstellt…', 'detail.partnersHeading': 'Partner gesucht', 'detail.partnersEmpty': 'Noch sucht niemand. Du brauchst einen Partner? Trag dich in der Spielerbörse ein.', 'detail.partnersAll': 'Zur Spielerbörse →',
       'detail.registerNow': 'Jetzt anmelden', 'detail.alreadyRegisteredNote': 'Du bist für dieses Turnier bereits angemeldet.', 'detail.registeredTeams': 'Angemeldete Teams',
       'detail.noRegistrations': 'Noch keine Anmeldungen – sei das erste Team!', 'detail.closedNote': 'Die Anmeldung für dieses Turnier ist geschlossen.',
@@ -12560,6 +12578,7 @@ var CLUBS = [
           '<div class="player-row-actions">' +
             '<span class="roster-points-badge" title="Combined ranking points">' + points + ' pts</span>' +
             '<span class="status ' + statusClass + '">' + statusLabel + '</span>' +
+            (isAdmin && p.options ? '<span class="reg-option-note admin-only">' + esc(p.options) + '</span>' : '') +
             (p.status !== 'paid' ?
               '<select class="reg-payment-method admin-only-inline" data-payment-method-for="' + esc(p.id) + '">' +
                 '<option value="cash">Cash</option>' +
@@ -12667,11 +12686,32 @@ var CLUBS = [
   function hasFeeOptions(t) { return Array.isArray(t.feeOptions) && t.feeOptions.length > 0; }
   function hasPayInfo(t) { return Array.isArray(t.payInfo) && t.payInfo.length > 0; }
   function feeText(t) { return !t.fee ? '–' : hasFeeOptions(t) ? uiFormat('detail.feeFrom', { fee: '€' + t.fee }) : '€' + t.fee; }
-  function regOptionsHtml(t, open) {
-    if (!hasFeeOptions(t) && !hasPayInfo(t)) return '';
+  // Registration form: the option of each player (per-person prices), else one
+  // for the team. chosenOptions -> [{who, label, price}], null if incomplete.
+  function optionSelectHtml(t, id, label) {
+    return '<div class="form-group"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '" required><option value="">' + esc(uiText('register.optionChoose')) + '</option>' +
+      t.feeOptions.map(function(o, i) { return '<option value="' + i + '">' + esc(o.label) + ' – €' + esc(o.price) + '</option>'; }).join('') + '</select></div>';
+  }
+  function optionFieldsHtml(t) {
+    if (!hasFeeOptions(t)) return '';
+    return '<div>' + (t.feePer === 'person'
+      ? optionSelectHtml(t, 'rOption', uiText('register.optionMine')) + optionSelectHtml(t, 'rPartnerOption', uiText('register.optionPartner'))
+      : optionSelectHtml(t, 'rOption', uiText('register.optionTeam'))) + '</div><p class="reg-total" id="rOptionTotal" aria-live="polite"></p>';
+  }
+  function chosenOptions(t, me, partner) {
+    var ids = t.feePer === 'person' ? ['rOption', 'rPartnerOption'] : ['rOption'], out = [];
+    ids.forEach(function(id, i) {
+      var el = document.getElementById(id), o = el && el.value !== '' ? t.feeOptions[+el.value] : null;
+      if (o) out.push({ who: t.feePer === 'person' ? (i ? partner : me) : '', label: o.label, price: Number(o.price) || 0 });
+    });
+    return out.length === ids.length ? out : null;
+  }
+  function optionsTotal(list) { return list.reduce(function(n, o) { return n + o.price; }, 0); }
+  function regOptionsHtml(t, open, payOnly) {
+    if ((payOnly || !hasFeeOptions(t)) && !hasPayInfo(t)) return '';
     var rows = function(list, l, v) { return '<ul>' + list.map(function(o) { return '<li><span>' + esc(o[l]) + '</span><strong>' + v(o) + '</strong></li>'; }).join('') + '</ul>'; };
     return '<section class="reg-options">' +
-      (hasFeeOptions(t) ? '<details' + (open ? ' open' : '') + '><summary><h3>' + esc(uiText('detail.regOptions')) + (t.feePer === 'person' ? ' <small>' + esc(uiText('detail.perPerson')) + '</small>' : '') + '</h3><span class="reg-options-chev" aria-hidden="true"></span></summary>' + rows(t.feeOptions, 'label', function(o) { return '€' + esc(o.price); }) + '</details>' : '') +
+      (hasFeeOptions(t) && !payOnly ? '<details' + (open ? ' open' : '') + '><summary><h3>' + esc(uiText('detail.regOptions')) + (t.feePer === 'person' ? ' <small>' + esc(uiText('detail.perPerson')) + '</small>' : '') + '</h3><span class="reg-options-chev" aria-hidden="true"></span></summary>' + rows(t.feeOptions, 'label', function(o) { return '€' + esc(o.price); }) + '</details>' : '') +
       (hasPayInfo(t) ? '<div><h3>' + esc(uiText('detail.payment')) + '</h3>' + rows(t.payInfo, 'label', function(o) { return esc(o.value); }) +
         '<p>' + esc(uiText('detail.payNote')) + '</p></div>' : '') +
     '</section>';
@@ -13250,8 +13290,8 @@ var CLUBS = [
       if (res && res.status === 'pending') {
         slot.innerHTML =
           '<div class="resume-banner">' +
-            '<p>' + uiEdit('detail.resumeText') + '</p>' +
-            '<button class="btn btn-cyan" id="resumePayBtn">' + uiText('detail.resumeBtn') + '</button>' +
+            '<p>' + uiEdit(hasPayInfo(t) ? 'detail.resumeTextManual' : 'detail.resumeText') + '</p>' +
+            '<button class="btn btn-cyan" id="resumePayBtn">' + uiText(hasPayInfo(t) ? 'detail.resumeBtnManual' : 'detail.resumeBtn') + '</button>' +
           '</div>';
         document.getElementById('resumePayBtn').addEventListener('click', function() {
           var comp = demoAll().find(function(r){ return r.id === pendingId; });
@@ -19435,6 +19475,7 @@ var CLUBS = [
         // clubs come from the home clubs (profiles): at 500/1000 the team picks
         // one of the two, at 100 each player plays for their own
         '<div class="form-group" id="rClubChoice"></div>' +
+        optionFieldsHtml(t) +
         '<label class="checkbox-row"><input type="checkbox" id="rBusinessToggle"><span>' + uiEdit('register.businessToggle') + '</span></label>' +
         '<div id="rBusinessFields" class="form-row" hidden>' +
           '<div class="form-group"><label>' + uiEdit('register.companyNameLabel') + '</label><input id="rCompanyName"></div>' +
@@ -19452,11 +19493,11 @@ var CLUBS = [
           '<div><span>' + uiEdit('register.tournamentLabel') + '</span><strong>' + esc(t.name) + '</strong></div>' +
           '<div><span>' + uiEdit('register.divisionLabel') + '</span><strong>' + esc(divisionLabel(competition)) + '</strong></div>' +
           '<div><span>' + uiEdit('register.teamLabel') + '</span><strong id="paySummaryTeam"></strong></div>' +
-          '<div><span>' + uiEdit('register.feeLabel') + '</span><strong>' + (t.fee ? esc(feeText(t)) + (t.feePer === 'person' ? ' ' + esc(uiText('detail.perPerson')) : '') : '€0') + '</strong></div>' +
+          '<div id="payFeeRow"><span>' + uiEdit('register.feeLabel') + '</span><strong>' + (t.fee ? esc(feeText(t)) + (t.feePer === 'person' ? ' ' + esc(uiText('detail.perPerson')) : '') : '€0') + '</strong></div>' +
         '</div>' +
-        regOptionsHtml(t, true) +
+        '<div id="payInfoBox">' + regOptionsHtml(t, true) + '</div>' +
         '<button class="btn btn-cyan btn-block" id="payNowBtn"' + (hasPayInfo(t) ? ' style="display:none"' : '') + '>' + uiText('register.payBtn') + '</button>' +
-        '<button class="btn-ghost" id="payLaterBtn">' + uiText('register.payLaterBtn') + '</button>' +
+        '<button class="btn-ghost" id="payLaterBtn">' + uiText(hasPayInfo(t) ? 'register.backToTournament' : 'register.payLaterBtn') + '</button>' +
         (hasPayInfo(t) ? '' : '<p class="pay-note">' + uiEdit('register.payNote') + '</p>') +
       '</div>' +
       '<div id="regConfirm" class="confirmation" hidden></div>';
@@ -19484,6 +19525,13 @@ var CLUBS = [
       box.innerHTML = html;
     }
     renderClubChoice();
+    ['rOption', 'rPartnerOption'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', function() {
+        var list = chosenOptions(t, '', '');
+        document.getElementById('rOptionTotal').textContent = list ? uiFormat('register.optionTotal', { total: '€' + optionsTotal(list) }) : '';
+      });
+    });
     document.getElementById('rPartner').addEventListener('input', function() { setTimeout(renderClubChoice, 0); });
     document.getElementById('partnerDropdown').addEventListener('click', function() { setTimeout(renderClubChoice, 0); });
 
@@ -19521,7 +19569,16 @@ var CLUBS = [
       pc.innerHTML =
         '<div class="confirm-icon confirm-pending">✓</div>' +
         '<h2>' + uiEdit('register.pendingHeading') + '</h2>' +
-        '<p>' + uiEdit('register.pendingText') + '</p>';
+        '<p>' + uiEdit(hasPayInfo(t) ? 'register.pendingTextManual' : 'register.pendingText') + '</p>';
+      // the options this team chose, with the total to pay
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem('loc_regoptions_' + t.id) || 'null'); } catch (e) { /* show the price list instead */ }
+      if (saved && saved.id === entry.id && saved.options) {
+        document.getElementById('payFeeRow').outerHTML = saved.options.map(function(o) {
+          return '<div><span>' + esc(o.who || uiText('register.optionTeam')) + '</span><strong>' + esc(o.label) + ' – €' + esc(o.price) + '</strong></div>';
+        }).join('') + '<div class="pay-total" id="payFeeRow"><span>' + esc(uiText('register.totalLabel')) + '</span><strong>€' + optionsTotal(saved.options) + '</strong></div>';
+        document.getElementById('payInfoBox').innerHTML = regOptionsHtml(t, true, true);
+      }
       document.getElementById('paySummaryTeam').textContent = entry.firstName + ' ' + entry.lastName + ' & ' + entry.partner;
       document.getElementById('paymentStep').hidden = false;
     }
@@ -19576,16 +19633,20 @@ var CLUBS = [
         return;
       }
 
+      var options = hasFeeOptions(t) ? chosenOptions(t, firstName + ' ' + lastName, partner) : null;
+      if (hasFeeOptions(t) && !options) { err.textContent = uiText('register.optionMissing'); return; }
+
       var submitBtn = e.target.querySelector('button[type="submit"]');
       submitBtn.disabled = true;
       submitBtn.textContent = 'One moment …';
 
-      var payload = { tournamentId:t.id, competition:competition, firstName:firstName, lastName:lastName, email:email, phone:phone, partner:partner, club:club, partnerClub:partnerClub, rulesVersion:rulesVersion(), uid:currentUser.uid, partnerUid:partnerUid, companyName:companyName, vatNumber:vatNumber, jerseyFit:jerseyFit, jerseySize:jerseySize, jerseyName:jerseyName, partnerJerseyFit:partnerJerseyFit, partnerJerseySize:partnerJerseySize, partnerJerseyName:partnerJerseyName };
+      var payload = { tournamentId:t.id, competition:competition, firstName:firstName, lastName:lastName, email:email, phone:phone, partner:partner, club:club, partnerClub:partnerClub, rulesVersion:rulesVersion(), uid:currentUser.uid, partnerUid:partnerUid, companyName:companyName, vatNumber:vatNumber, jerseyFit:jerseyFit, jerseySize:jerseySize, jerseyName:jerseyName, partnerJerseyFit:partnerJerseyFit, partnerJerseySize:partnerJerseySize, partnerJerseyName:partnerJerseyName, option: options ? options[0].label : '', partnerOption: options && options[1] ? options[1].label : '' };
 
       backendRegister(payload).then(function(res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'no answer from the server');
         localStorage.setItem('loc_pending_' + t.id, res.id);
         localStorage.setItem('loc_registered_' + t.id, res.id);
+        if (options) localStorage.setItem('loc_regoptions_' + t.id, JSON.stringify({ id: res.id, options: options }));
         showPendingStep(Object.assign({ id:res.id }, payload));
       }).catch(function(e2) {
         // say what went wrong instead of a generic message

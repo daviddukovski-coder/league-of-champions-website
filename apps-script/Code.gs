@@ -25,7 +25,9 @@
  *
  * Required sheet tabs (exact header row spelling matters):
  *   "Registrations": ID | Timestamp | TournamentId | Competition | FirstName | LastName | Email | Phone | Partner | Club | Status | StripeSessionId | UserId | PartnerId
- *   (then CompanyName | VatNumber | JerseyFit | JerseySize | JerseyName | PartnerJerseyFit | PartnerJerseySize | PartnerJerseyName | PartnerClub | RulesVersion)
+ *   (then CompanyName | VatNumber | JerseyFit | JerseySize | JerseyName | PartnerJerseyFit | PartnerJerseySize | PartnerJerseyName | PartnerClub | RulesVersion | Options)
+ *   The last three headings are added by the script itself if they are missing.
+ *   Options = the registration option each player chose, with the total.
  *   PartnerClub = partner 2's club when it differs — only offered at 100-tier
  *   tournaments, where the two partners may play for different clubs.
  *   RulesVersion = the version of the website's Rules & Regulations page the
@@ -63,7 +65,11 @@ function tournamentConfig_(id) {
   var t = {};
   [base, edit].forEach(function(o) { if (o) for (var k in o) t[k] = o[k]; });
   var fee = Number(t.fee);
-  return { name: t.name || id, feeCents: fee > 0 ? Math.round(fee * 100) : 0 };
+  return {
+    name: t.name || id, feeCents: fee > 0 ? Math.round(fee * 100) : 0,
+    feeOptions: t.feeOptions || [],
+    manual: !!(t.payInfo && t.payInfo.length) // paid to the local organizer, never by Stripe
+  };
 }
 // Firestore REST value -> plain value
 function fsValue_(v) {
@@ -214,7 +220,8 @@ function listRegistrations_(tournamentId) {
       partnerJerseySize: r[idx.PartnerJerseySize],
       partnerJerseyName: r[idx.PartnerJerseyName],
       partnerClub: idx.PartnerClub != null ? r[idx.PartnerClub] : '',
-      rulesVersion: idx.RulesVersion != null ? r[idx.RulesVersion] : ''
+      rulesVersion: idx.RulesVersion != null ? r[idx.RulesVersion] : '',
+      options: idx.Options != null ? r[idx.Options] : ''
     });
   });
   return out;
@@ -231,9 +238,34 @@ function getStatus_(id) {
   return { error: 'not found' };
 }
 
+// Adds the newest column headings when the sheet doesn't have them yet.
+function ensureRegColumns_(sh) {
+  var first = 23, names = ['PartnerClub', 'RulesVersion', 'Options'];
+  var missing = first + names.length - 1 - sh.getMaxColumns();
+  if (missing > 0) sh.insertColumnsAfter(sh.getMaxColumns(), missing);
+  var range = sh.getRange(1, first, 1, names.length), have = range.getValues()[0];
+  if (have.some(function(v) { return !v; })) range.setValues([names.map(function(n, i) { return have[i] || n; })]);
+}
+
+// "Anna: Tournament only (€50) / Ben: ... = €105" — prices come from the
+// tournament, never from the browser. '' when there are no options.
+function regOptionsText_(cfg, body) {
+  if (!cfg.feeOptions || !cfg.feeOptions.length) return '';
+  var total = 0, parts = [];
+  [[body.option, body.firstName + ' ' + body.lastName], [body.partnerOption, body.partner]].forEach(function(x) {
+    var o = x[0] && cfg.feeOptions.filter(function(f) { return f.label === x[0]; })[0];
+    if (!o) return;
+    total += Number(o.price) || 0;
+    parts.push(x[1] + ': ' + o.label + ' (€' + o.price + ')');
+  });
+  return parts.length ? parts.join(' / ') + ' = €' + total : '';
+}
+
 function registerTeam_(body, user) {
-  if (!tournamentConfig_(body.tournamentId)) return { error: 'unknown tournament' };
+  var cfg = tournamentConfig_(body.tournamentId);
+  if (!cfg) return { error: 'unknown tournament' };
   var sh = getSheet_(REG_SHEET);
+  ensureRegColumns_(sh);
   var id = Utilities.getUuid();
   sh.appendRow([
     id, new Date(), body.tournamentId, cell_(body.competition, 40),
@@ -244,7 +276,8 @@ function registerTeam_(body, user) {
     cell_(body.jerseyFit, 20), cell_(body.jerseySize, 10), cell_(body.jerseyName, 30),
     cell_(body.partnerJerseyFit, 20), cell_(body.partnerJerseySize, 10), cell_(body.partnerJerseyName, 30),
     cell_(body.partnerClub, 120),
-    cell_(body.rulesVersion, 20)
+    cell_(body.rulesVersion, 20),
+    cell_(regOptionsText_(cfg, body), 400)
   ]);
   return { ok: true, id: id };
 }
@@ -329,6 +362,7 @@ function deleteRegistration_(body) {
 function createCheckout_(body) {
   var cfg = tournamentConfig_(body.tournamentId);
   if (!cfg) return { error: 'unknown tournament' };
+  if (cfg.manual) return { error: 'this tournament is paid manually' };
   if (!cfg.feeCents) return { error: 'no entry fee set for this tournament' };
 
   var props = PropertiesService.getScriptProperties();
