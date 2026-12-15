@@ -23,8 +23,8 @@
  *
  * Required sheet tabs (exact header row spelling matters):
  *   "Registrations": ID | Timestamp | TournamentId | Competition | FirstName | LastName | Email | Phone | Partner | Club | Status | StripeSessionId | UserId | PartnerId
- *   (then CompanyName | VatNumber | JerseyFit | JerseySize | JerseyName | PartnerJerseyFit | PartnerJerseySize | PartnerJerseyName | PartnerClub | RulesVersion | Options)
- *   The last three headings are added by the script itself if they are missing.
+ *   (then CompanyName | VatNumber | JerseyFit | JerseySize | JerseyName | PartnerJerseyFit | PartnerJerseySize | PartnerJerseyName | PartnerClub | RulesVersion | Options | PaymentMethod)
+ *   The last four headings are added by the script itself if they are missing.
  *   Options = the registration option each player chose, with the total.
  *   PartnerClub = partner 2's club when it differs — only offered at 100-tier
  *   tournaments, where the two partners may play for different clubs.
@@ -240,7 +240,7 @@ function getStatus_(id) {
 
 // Adds the newest column headings when the sheet doesn't have them yet.
 function ensureRegColumns_(sh) {
-  var first = 23, names = ['PartnerClub', 'RulesVersion', 'Options'];
+  var first = 23, names = ['PartnerClub', 'RulesVersion', 'Options', 'PaymentMethod'];
   var missing = first + names.length - 1 - sh.getMaxColumns();
   if (missing > 0) sh.insertColumnsAfter(sh.getMaxColumns(), missing);
   var range = sh.getRange(1, first, 1, names.length), have = range.getValues()[0];
@@ -284,13 +284,14 @@ function registerTeam_(body, user) {
 
 function updateRegistration_(id, fields) {
   var sh = getSheet_(REG_SHEET);
+  ensureRegColumns_(sh);
   var rows = sh.getDataRange().getValues();
   var header = rows[0];
   var idx = indexMap_(header);
   for (var i = 1; i < rows.length; i++) {
     if (rows[i][idx.ID] === id) {
       Object.keys(fields).forEach(function(k) {
-        sh.getRange(i + 1, idx[k] + 1).setValue(fields[k]);
+        if (idx[k] != null) sh.getRange(i + 1, idx[k] + 1).setValue(fields[k]);
       });
       return true;
     }
