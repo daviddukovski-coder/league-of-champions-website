@@ -14,14 +14,19 @@
 // old Squarespace site are sent to the matching page of the new one.
 (function () {
   var base = /\.github\.io$/.test(location.hostname) ? '/league-of-champions-website/' : '/';
-  var path = decodeURIComponent(location.pathname).toLowerCase();
+  var path = location.pathname.toLowerCase();
+  try { path = decodeURIComponent(path); } catch (e) {}
   if (path.indexOf(base) === 0) path = path.slice(base.length);
   path = path.replace(/^\/+|\/+$/g, '');
   var events = { amsterdam: 'amsterdam-500', barcelona: 'barcelona-500', kalogria: 'kalogria-100', graz: 'graz-1000', elitecup: 'elitecup-1000',
     stlaurentdvar: 'stlaurent-1000', 'santaluzia-dd45t': 'nordic-100', london: 'london-100', santaluzia: 'santaluzia-500', mandal: 'mandal-100',
     copenhagen: 'copenhagen-1000', pula: 'pula-500', wiesloch: 'wiesloch-500', 'london-ep296': 'matosinhos-1000', 'london-ep296-lj2pt-t6ama': 'valencia-500' };
   var pages = { home: '', tour: 'tournaments', '2026t': 'tournaments', '2025tour': 'tournaments', 'points-and-ranking': 'ranking', 'news-1': 'news',
-    'faqs-1': 'about', 'contact-4': 'impressum', imprint: 'impressum' };
+    'faqs-1': 'about', 'contact-4': 'impressum', imprint: 'impressum', 'loc-organisation': 'about',
+    'data-privacy': 'impressum', // until the new site has its own privacy page
+    'ranking-mens': 'ranking?g=men&t=players', 'ranking-womens': 'ranking?g=women&t=players',
+    'ranking-clubs-mens': 'ranking?g=men&t=clubs', 'ranking-clubs-w': 'ranking?g=women&t=clubs',
+    montpellier: 'tournaments', 'tenerife-training-camp-1': 'tournaments', 'tenerife-training-camp-1-1': 'tournaments' };
   var parts = path.split('/'), route = '';
   if (parts[0] === '2026t' && parts[1]) route = events[parts[1]] ? 'event/' + events[parts[1]] : 'tournaments';
   else if (parts[0] === 'news-1' && parts[1]) route = 'news/news-' + parts[1];
