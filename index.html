@@ -3475,6 +3475,10 @@
   .rl-body p { margin:0 0 12px; }
   .rl-body ul { margin:0 0 12px; padding-left:20px; }
   .rl-body li { margin:0 0 4px; }
+  .rl-body ol { margin:0 0 12px; padding-left:22px; }
+  .rl-body ol > li { margin:0 0 10px; padding-left:4px; }
+  .rl-body ol > li::marker { color:var(--cyan); font-weight:700; }
+  .rl-body ol ol { margin:8px 0; }
   .rl-admin { margin-top:12px; }
   .rl-admin .btn { margin:0 6px 6px 0; }
   .rl-empty { padding:32px 24px; border-radius:22px; border:1px dashed rgba(255,255,255,0.35); color:rgba(255,255,255,0.8); text-align:center; }
@@ -6065,7 +6069,7 @@ var CLUBS = [
     'rules.addHint': "Each section gets a number and appears in the contents. Every save publishes a new version, and each registration stores the version the team accepted.",
     'rules.fTitle': "Section title",
     'rules.fText': "Text",
-    'rules.fTextHint': "Empty line = new paragraph. Lines starting with \"- \" become a list.",
+    'rules.fTextHint': "Empty line = new paragraph. Lines starting with \"- \" become a list, lines starting with \"1. \" a numbered list (sub-points: \"a) \").",
     'rules.titleNeeded': "Please enter a section title.",
     'rules.removeConfirm': "Remove the section \"{name}\"?",
     'team.edit': "Edit",
@@ -8984,19 +8988,34 @@ var CLUBS = [
   /* RULES & REGULATIONS (#/rules): sections the admin writes, orders and
      edits in edit mode. Every save publishes a new version number; a team
      registration records which version it accepted (register form). */
-  function rulesDoc() { return contentOverrides.rules || {}; }
+  // The 2027 rules as supplied by the LoC team. As soon as an admin saves a
+  // change in edit mode, the saved version (2 and up) takes over.
+  var RULES_2027 = {"version": 1, "updatedAt": "2026-12-15T12:00:00.000Z", "sections": [{"title": "European and Non-European player / Home & Guest player", "text": "1. Every European player needs to have a home club he or she is registering for.\n2. A team needs to consist of two players where one player always needs to be a European homeplayer for the club they are registering for, the other player (European or Non-European) would be a guest player for that club (500/1000).\n3. In a 100 tournament both players can play for their respective home club or register together for one of the player’s home club, where the other player would then be a guest player for that club. If they are registering for two different clubs in the 100 tournament, the clubs will receive each half the points, the players earn full points.\n4. Everyone who is living in Europe (main residency) is considered as an European player. After having lived for more than 3 months in Europe (main residency), the player is considered as a European player and can play for a club as a home player. If someone just moved to Europe, exceptions can be made through a special request with the LoC team."}, {"title": "Club Rules", "text": "1. European players can in general have one home club and one guest club at the same time. Changes of home club (exceptions see point 3) and changes of guest club (exceptions see point 4) are possible. Considering all exceptions for changes, one player can only play for three different clubs in total throughout one season.\n2. Non-European players can be guest players for 2 clubs only throughout one season.\n3. The homeclub can in general not be changed throughout the season, except\n   a) if there is a change of hometown and/or workplace. The player then has a new homeclub and the player decides if the former homeclub or one possibly already existing guest club stays as the guest club – all points still count.\n   b) if to play for the homeclub is not any longer bearable (e.g. fight). The first home club then is gone – all points still count. Playing for that club later on in the season as a guest player is not possible.\n   In both cases, a special request needs to be made to the LoC team.\n4. Next to their home club, every European player can have one guest club. After the points from the old season are not valid anymore for seeding, European players are allowed to change their guest club once. After the change of the guest club, the player cannot play for the former guest club anymore – all points are still counting.\n5. Special requests for partner changes after the registration deadline or draw can always be made to the LoC team in case of an injury, urgent family matters, etc. The seeding cannot be better than the seeding with the original partner."}, {"title": "LoC Final 2027", "text": "- Super-Final (12 teams – 8 fix, 4 through qualification)\n- Silver Final: All players not qualified in Super-Final\n\n- Only one team per club can be in the main draw (other through qualification).\n- Men: Minimum one LoC tournament per season for the club you want to represent in the finals must be played by each player.\n- Women: Female players must at least play one LoC tournament during the season, but can represent a new club in the final according to the rules and club change exceptions – in total three clubs. To be in the main draw, both players must have represented the club they are registering for in the finals at least once during the season. All other teams go to the qualification.\n- Players can represent all clubs represented throughout the season except a possible former homeclub which was changed because of exception 3b.\n- If one of the top eight clubs do not send a team, clubs in ranking will follow until the 12th ranked club.\n- It is possible to register only for the silver tournament."}]};
+  function rulesDoc() { var d = contentOverrides.rules; return d && Array.isArray(d.sections) ? d : RULES_2027; }
   function rulesSections() { var l = rulesDoc().sections; return Array.isArray(l) ? l : []; }
   function rulesVersion() { return rulesSections().length ? (rulesDoc().version || 1) : 0; }
   function saveRulesSections(list) {
     return saveContentFields('rules', { sections: list, version: (rulesDoc().version || 0) + 1, updatedAt: new Date().toISOString() });
   }
-  // plain text → paragraphs (blank line) and lists (lines starting with "- ")
+  // plain text → paragraphs (blank line), lists (lines starting with "- ") and
+  // numbered lists ("1. ", with "a) " for sub-points; other lines continue the point)
+  function numberedListHtml(lines) {
+    var items = [];
+    lines.forEach(function(l) {
+      var num = /^\s*(\d+)\.\s+(.*)$/.exec(l), sub = /^\s*[a-z]\)\s+(.*)$/.exec(l), last = items[items.length - 1];
+      if (num) items.push({ n: num[1], html: esc(num[2]), open: false });
+      else if (sub) { last.html += (last.open ? '' : '<ol type="a">') + '<li>' + esc(sub[1]) + '</li>'; last.open = true; }
+      else { last.html += (last.open ? '</ol>' : '<br>') + esc(l.trim()); last.open = false; }
+    });
+    return '<ol>' + items.map(function(it) { return '<li value="' + it.n + '">' + it.html + (it.open ? '</ol>' : '') + '</li>'; }).join('') + '</ol>';
+  }
   function rulesTextHtml(text) {
     return String(text || '').trim().split(/\n\s*\n/).map(function(block) {
       var lines = block.split('\n');
       if (lines.every(function(l) { return /^\s*[-•]\s+/.test(l); })) {
         return '<ul>' + lines.map(function(l) { return '<li>' + esc(l.replace(/^\s*[-•]\s+/, '')) + '</li>'; }).join('') + '</ul>';
       }
+      if (/^\s*\d+\.\s+/.test(lines[0]) && lines.length > 1) return numberedListHtml(lines);
       return '<p>' + lines.map(esc).join('<br>') + '</p>';
     }).join('');
   }
