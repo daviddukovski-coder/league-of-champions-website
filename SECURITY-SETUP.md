@@ -77,17 +77,12 @@ Falls etwas nicht stimmt: die Sicherung aus Punkt 2 wieder einfügen und Claude 
 3. **„Nutzeraktionen“ (User actions):** **„E-Mail-Enumerationsschutz“
    (Email enumeration protection)** aktivieren → speichern.
 
-## Schritt 7 – Web-Key auf eure Domain beschränken
-1. Öffne: https://console.cloud.google.com/apis/credentials?project=league-of-champions-website
-2. Unter „API-Schlüssel“ den **Browser key** (beginnt mit `AIzaSyDKJ4…`) anklicken.
-3. **Anwendungseinschränkungen → Websites** → hinzufügen:
-   - `https://footvolleyleagueofchampions.com/*` (bzw. eure echte Domain)
-   - `https://daviddukovski-coder.github.io/*`
-   - `https://league-of-champions-website.firebaseapp.com/*`
-   - `http://localhost:8765/*` (zum Testen)
-4. **Speichern.** (Die Apps Scripts verwenden den Key serverseitig – falls die
-   Anmeldung danach „login required“ meldet, bei „API-Einschränkungen“ prüfen,
-   dass „Identity Toolkit API“ erlaubt ist.)
+## Schritt 7 – Web-Key NICHT auf die Domain beschränken
+Früher stand hier, den Browser key auf unsere Domains zu beschränken. **Bitte
+nicht machen:** Die Apps Scripts prüfen mit demselben Key die Logins und senden
+keine Domain mit – danach könnte sich niemand mehr zu Turnieren anmelden. Der
+Key ist öffentlich und gibt allein keinen Zugriff; geschützt wird über Login
+und Firebase-Regeln.
 
 ## Schritt 8 – App Check (empfohlen, kann auch nach dem Launch)
 1. Öffne: https://console.firebase.google.com/project/league-of-champions-website/appcheck

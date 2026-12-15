@@ -12955,7 +12955,7 @@ var CLUBS = [
     // divisionOptionsHtml() has the right tournament's competitions list
     // when a team's Division <select> renders on this public page.
     currentBracketTournament = t;
-    var infoRows = glanceHtml(t) + (isFanView() || t.status !== 'upcoming' ? '' : regOptionsHtml(t));
+    var infoRows = glanceHtml(t); // options and payment details only show while signing up
 
     var headerHtml =
       '<div class="detail-head">' +
@@ -19476,6 +19476,7 @@ var CLUBS = [
         // one of the two, at 100 each player plays for their own
         '<div class="form-group" id="rClubChoice"></div>' +
         optionFieldsHtml(t) +
+        regOptionsHtml(t, true, true) +
         '<label class="checkbox-row"><input type="checkbox" id="rBusinessToggle"><span>' + uiEdit('register.businessToggle') + '</span></label>' +
         '<div id="rBusinessFields" class="form-row" hidden>' +
           '<div class="form-group"><label>' + uiEdit('register.companyNameLabel') + '</label><input id="rCompanyName"></div>' +

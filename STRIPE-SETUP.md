@@ -41,7 +41,7 @@ https://dashboard.stripe.com/account/onboarding
 2. Apps Script „Anmeldungen“ öffnen (Tabelle → Erweiterungen → Apps Script) →
    **Projekteinstellungen → Script-Properties**:
    - `STRIPE_SECRET_KEY` = der `sk_test_…`-Schlüssel
-   - `SITE_BASE_URL` = `https://daviddukovski-coder.github.io/league-of-champions-website/`
+   - `SITE_BASE_URL` = `https://footvolleyleagueofchampions.com/` (vor dem Domain-Umzug: `https://daviddukovski-coder.github.io/league-of-champions-website/`)
      (nach der Domain-Umstellung: `https://www.footvolleyleagueofchampions.com/`)
    → speichern. (Neu bereitstellen ist dafür nicht nötig.)
 
