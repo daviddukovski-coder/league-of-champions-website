@@ -2511,6 +2511,8 @@
   .venue-wrap.has-map { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:18px; align-items:start; }
   .venue-wrap.has-map .detail-info-grid { grid-template-columns:1fr 1fr; }
   .venue-map { position:relative; border-radius:var(--tk-radius, 14px); overflow:hidden; border:1px solid var(--tk-border, rgba(255,255,255,0.3)); aspect-ratio:16/10; background:#10137a; }
+  .venue-map-ask { position:absolute; inset:0 0 56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:16px; text-align:center; }
+  .venue-map-ask p { margin:0; max-width:34ch; font-size:12.5px; line-height:1.45; color:rgba(255,255,255,0.8); }
   .venue-map iframe { width:100%; height:100%; border:0; display:block; filter:saturate(0.85); }
   .venue-route { position:absolute; right:12px; bottom:12px; box-shadow:0 6px 18px rgba(3,4,40,0.45); }
   @media (max-width:760px) { .venue-wrap.has-map { grid-template-columns:1fr; } }
@@ -3458,6 +3460,8 @@
   .rl-section { position:relative; margin:0 0 20px; padding:24px 24px 24px 84px; border-radius:22px; border:1px solid rgba(255,255,255,0.28); background:rgba(11,13,99,0.45); scroll-margin-top:100px; }
   .rl-num { position:absolute; left:22px; top:22px; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:400 24px/1 'Bebas Neue', sans-serif; color:#07083f; background:var(--cyan); box-shadow:0 0 18px rgba(0,242,255,0.45); }
   .rl-section h3 { font:400 28px/1.05 'Bebas Neue', sans-serif; letter-spacing:0.03em; margin:8px 0 12px; }
+  .pv-h { font:400 28px/1.05 'Bebas Neue', sans-serif; letter-spacing:0.03em; margin:8px 0 12px; }
+  .rl-body a { color:var(--cyan); }
   .rl-body { color:rgba(255,255,255,0.85); line-height:1.65; font-size:15px; max-width:72ch; }
   .rl-body p { margin:0 0 12px; }
   .rl-body ul { margin:0 0 12px; padding-left:20px; }
@@ -3750,6 +3754,7 @@
             <div class="form-group"><label data-ui-key="registerAccount.confirmPasswordLabel">Confirm Password *</label><input type="password" id="raPasswordConfirm" minlength="6" required></div>
           </div>
           <label class="checkbox-row"><input type="checkbox" id="raConsent" required><span data-ui-key="registerAccount.consentLabel">I agree to the processing of my data for account creation. *</span></label>
+          <a class="rules-link" href="#/privacy" target="_blank" rel="noopener" data-ui-key="privacy.read">Read the privacy policy</a>
           <button type="submit" class="btn btn-cyan btn-block" data-ui-key="registerAccount.submitBtn">Create Account</button>
           <p id="registerAccountError" class="form-error"></p>
         </form>
@@ -3761,6 +3766,7 @@
   <section id="view-team" class="view" hidden><div class="container"><div id="teamContent"></div></div></section>
   <section id="view-about" class="view" hidden><div class="container"><div id="aboutContent"></div></div></section>
   <section id="view-news" class="view" hidden><div id="newsContent"></div></section>
+  <section id="view-privacy" class="view" hidden><div class="container"><div id="privacyContent"></div></div></section>
   <section id="view-rules" class="view" hidden><div class="container"><div id="rulesContent"></div></div></section>
   <section id="view-partner" class="view" hidden><div class="container"><div id="partnerContent"></div></div></section>
   <section id="view-brandpreview" class="view" hidden><div class="container"><div id="brandPreviewContent"></div></div></section>
@@ -3785,6 +3791,7 @@
   <p><span data-ui-key="footer.questions">Questions?</span> <a href="mailto:office@bolao-sports.com">office@bolao-sports.com</a> · <a href="tel:+436606577498">+43 660 6577498</a></p>
   <div class="foot-links">
     <button data-route="impressum" data-ui-key="footer.imprint">Imprint</button>
+    <button data-route="privacy" data-ui-key="footer.privacy">Privacy</button>
     <a href="#" id="igTourLink" target="_blank" rel="noopener">Instagram · League of Champions</a>
     <a href="#" id="igBolaoLink" target="_blank" rel="noopener">Instagram · Bolao Sports</a>
     <button type="button" id="installAppBtn" class="install-app-btn" hidden data-ui-key="install.footer">Install the app</button>
@@ -4197,7 +4204,10 @@ var CLUBS = [
     if (DEMO_MODE) {
       return Promise.resolve(demoAll().filter(function(r){ return r.tournamentId === tournamentId; }));
     }
-    return apiGet('list', { tournamentId: tournamentId }).catch(function(){ return []; });
+    var publicList = function() { return apiGet('list', { tournamentId: tournamentId }).catch(function(){ return []; }); };
+    if (!isAdmin) return publicList();
+    // Chosen options and jersey data are for admins only, so they come with a login.
+    return apiPost('adminList', { tournamentId: tournamentId }).then(function(list) { return Array.isArray(list) ? list : publicList(); }, publicList);
   }
   function backendRegister(payload) {
     if (DEMO_MODE) {
@@ -6506,7 +6516,8 @@ var CLUBS = [
     'registerAccount.switchText': 'Already have an account?',
     'registerAccount.switchBtn': 'Log In',
     'footer.questions': 'Questions?',
-    'footer.imprint': 'Imprint',
+    'detail.mapLoad': "Show map", 'detail.mapNote': "The map comes from Google. Your IP address is sent to Google when you load it.", 
+    'footer.privacy': "Privacy", 'privacy.read': "Read the privacy policy", 'footer.imprint': 'Imprint',
     'player.backLink': '← Back',
     'home.subtitle': '{n} tournaments across Europe, three formats – LoC 1000, 500 and 100.',
     'home.badgeOpen': 'Sign up',
@@ -6621,7 +6632,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Vorname *', 'registerAccount.lastNameLabel': 'Nachname *', 'registerAccount.emailLabel': 'E-Mail *', 'registerAccount.phoneLabel': 'Telefon *',
       'registerAccount.passwordLabel': 'Passwort *', 'registerAccount.confirmPasswordLabel': 'Passwort bestätigen *',
       'registerAccount.consentLabel': 'Ich stimme der Verarbeitung meiner Daten für die Kontoerstellung zu. *', 'registerAccount.submitBtn': 'Konto erstellen',
-      'registerAccount.switchText': 'Bereits ein Konto?', 'registerAccount.switchBtn': 'Anmelden', 'footer.questions': 'Fragen?', 'footer.imprint': 'Impressum',
+      'registerAccount.switchText': 'Bereits ein Konto?', 'registerAccount.switchBtn': 'Anmelden', 'footer.questions': 'Fragen?', 'detail.mapLoad': "Karte anzeigen", 'detail.mapNote': "Die Karte kommt von Google. Beim Laden wird deine IP-Adresse an Google übertragen.", 'footer.privacy': "Datenschutz", 'privacy.read': "Datenschutzerklärung lesen", 'footer.imprint': 'Impressum',
       'player.backLink': '← Zurück', 'home.subtitle': '{n} Turniere in ganz Europa, drei Formate – LoC 1000, 500 und 100.',
       'home.badgeOpen': 'Jetzt anmelden', 'home.badgeCompleted': 'Abgeschlossen',
       'home.teamRegisteredOne': '{n} Team angemeldet', 'home.teamRegisteredMany': '{n} Teams angemeldet', 'home.seasonTag': 'SAISON {year} · {n} TURNIERE',
@@ -6661,7 +6672,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Nombre *', 'registerAccount.lastNameLabel': 'Apellido *', 'registerAccount.emailLabel': 'Correo electrónico *', 'registerAccount.phoneLabel': 'Teléfono *',
       'registerAccount.passwordLabel': 'Contraseña *', 'registerAccount.confirmPasswordLabel': 'Confirmar contraseña *',
       'registerAccount.consentLabel': 'Acepto el tratamiento de mis datos para la creación de la cuenta. *', 'registerAccount.submitBtn': 'Crear cuenta',
-      'registerAccount.switchText': '¿Ya tienes una cuenta?', 'registerAccount.switchBtn': 'Iniciar sesión', 'footer.questions': '¿Preguntas?', 'footer.imprint': 'Aviso legal',
+      'registerAccount.switchText': '¿Ya tienes una cuenta?', 'registerAccount.switchBtn': 'Iniciar sesión', 'footer.questions': '¿Preguntas?', 'detail.mapLoad': "Mostrar mapa", 'detail.mapNote': "El mapa es de Google. Al cargarlo, tu dirección IP se envía a Google.", 'footer.privacy': "Privacidad", 'privacy.read': "Leer la política de privacidad", 'footer.imprint': 'Aviso legal',
       'player.backLink': '← Volver', 'home.subtitle': '{n} torneos en toda Europa, tres formatos – LoC 1000, 500 y 100.',
       'home.badgeOpen': 'Inscripción abierta', 'home.badgeCompleted': 'Finalizado',
       'home.teamRegisteredOne': '{n} equipo inscrito', 'home.teamRegisteredMany': '{n} equipos inscritos', 'home.seasonTag': 'TEMPORADA {year} · {n} TORNEOS',
@@ -6701,7 +6712,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Nome *', 'registerAccount.lastNameLabel': 'Apelido *', 'registerAccount.emailLabel': 'E-mail *', 'registerAccount.phoneLabel': 'Telefone *',
       'registerAccount.passwordLabel': 'Palavra-passe *', 'registerAccount.confirmPasswordLabel': 'Confirmar Palavra-passe *',
       'registerAccount.consentLabel': 'Concordo com o tratamento dos meus dados para a criação da conta. *', 'registerAccount.submitBtn': 'Criar Conta',
-      'registerAccount.switchText': 'Já tens conta?', 'registerAccount.switchBtn': 'Iniciar Sessão', 'footer.questions': 'Perguntas?', 'footer.imprint': 'Aviso legal',
+      'registerAccount.switchText': 'Já tens conta?', 'registerAccount.switchBtn': 'Iniciar Sessão', 'footer.questions': 'Perguntas?', 'detail.mapLoad': "Mostrar mapa", 'detail.mapNote': "O mapa é do Google. Ao carregá-lo, o teu endereço IP é enviado ao Google.", 'footer.privacy': "Privacidade", 'privacy.read': "Ler a política de privacidade", 'footer.imprint': 'Aviso legal',
       'player.backLink': '← Voltar', 'home.subtitle': '{n} torneios em toda a Europa, três formatos – LoC 1000, 500 e 100.',
       'home.badgeOpen': 'Inscrições abertas', 'home.badgeCompleted': 'Concluído',
       'home.teamRegisteredOne': '{n} equipa inscrita', 'home.teamRegisteredMany': '{n} equipas inscritas', 'home.seasonTag': 'ÉPOCA {year} · {n} TORNEIOS',
@@ -6741,7 +6752,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Fornavn *', 'registerAccount.lastNameLabel': 'Efternavn *', 'registerAccount.emailLabel': 'E-mail *', 'registerAccount.phoneLabel': 'Telefon *',
       'registerAccount.passwordLabel': 'Adgangskode *', 'registerAccount.confirmPasswordLabel': 'Bekræft adgangskode *',
       'registerAccount.consentLabel': 'Jeg accepterer behandlingen af mine data i forbindelse med oprettelse af konto. *', 'registerAccount.submitBtn': 'Opret konto',
-      'registerAccount.switchText': 'Har du allerede en konto?', 'registerAccount.switchBtn': 'Log ind', 'footer.questions': 'Spørgsmål?', 'footer.imprint': 'Impressum',
+      'registerAccount.switchText': 'Har du allerede en konto?', 'registerAccount.switchBtn': 'Log ind', 'footer.questions': 'Spørgsmål?', 'detail.mapLoad': "Vis kort", 'detail.mapNote': "Kortet kommer fra Google. Når du indlæser det, sendes din IP-adresse til Google.", 'footer.privacy': "Privatliv", 'privacy.read': "Læs privatlivspolitikken", 'footer.imprint': 'Impressum',
       'player.backLink': '← Tilbage', 'home.subtitle': '{n} turneringer i hele Europa, tre formater – LoC 1000, 500 og 100.',
       'home.badgeOpen': 'Tilmelding åben', 'home.badgeCompleted': 'Afsluttet',
       'home.teamRegisteredOne': '{n} hold tilmeldt', 'home.teamRegisteredMany': '{n} hold tilmeldt', 'home.seasonTag': 'SÆSON {year} · {n} TURNERINGER',
@@ -6781,7 +6792,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Förnamn *', 'registerAccount.lastNameLabel': 'Efternamn *', 'registerAccount.emailLabel': 'E-post *', 'registerAccount.phoneLabel': 'Telefon *',
       'registerAccount.passwordLabel': 'Lösenord *', 'registerAccount.confirmPasswordLabel': 'Bekräfta lösenord *',
       'registerAccount.consentLabel': 'Jag godkänner behandlingen av mina uppgifter för kontoskapande. *', 'registerAccount.submitBtn': 'Skapa konto',
-      'registerAccount.switchText': 'Har du redan ett konto?', 'registerAccount.switchBtn': 'Logga in', 'footer.questions': 'Frågor?', 'footer.imprint': 'Impressum',
+      'registerAccount.switchText': 'Har du redan ett konto?', 'registerAccount.switchBtn': 'Logga in', 'footer.questions': 'Frågor?', 'detail.mapLoad': "Visa karta", 'detail.mapNote': "Kartan kommer från Google. När du laddar den skickas din IP-adress till Google.", 'footer.privacy': "Integritet", 'privacy.read': "Läs integritetspolicyn", 'footer.imprint': 'Impressum',
       'player.backLink': '← Tillbaka', 'home.subtitle': '{n} turneringar över hela Europa, tre format – LoC 1000, 500 och 100.',
       'home.badgeOpen': 'Anmälan öppen', 'home.badgeCompleted': 'Avslutad',
       'home.teamRegisteredOne': '{n} lag anmält', 'home.teamRegisteredMany': '{n} lag anmälda', 'home.seasonTag': 'SÄSONG {year} · {n} TURNERINGAR',
@@ -6821,7 +6832,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Etunimi *', 'registerAccount.lastNameLabel': 'Sukunimi *', 'registerAccount.emailLabel': 'Sähköposti *', 'registerAccount.phoneLabel': 'Puhelin *',
       'registerAccount.passwordLabel': 'Salasana *', 'registerAccount.confirmPasswordLabel': 'Vahvista salasana *',
       'registerAccount.consentLabel': 'Hyväksyn tietojeni käsittelyn tilin luomista varten. *', 'registerAccount.submitBtn': 'Luo tili',
-      'registerAccount.switchText': 'Onko sinulla jo tili?', 'registerAccount.switchBtn': 'Kirjaudu sisään', 'footer.questions': 'Kysyttävää?', 'footer.imprint': 'Tietoa sivustosta',
+      'registerAccount.switchText': 'Onko sinulla jo tili?', 'registerAccount.switchBtn': 'Kirjaudu sisään', 'footer.questions': 'Kysyttävää?', 'detail.mapLoad': "Näytä kartta", 'detail.mapNote': "Kartta tulee Googlelta. Kun lataat sen, IP-osoitteesi lähetetään Googlelle.", 'footer.privacy': "Tietosuoja", 'privacy.read': "Lue tietosuojaseloste", 'footer.imprint': 'Tietoa sivustosta',
       'player.backLink': '← Takaisin', 'home.subtitle': '{n} turnausta ympäri Eurooppaa, kolme formaattia – LoC 1000, 500 ja 100.',
       'home.badgeOpen': 'Ilmoittautuminen avoinna', 'home.badgeCompleted': 'Päättynyt',
       'home.teamRegisteredOne': '{n} joukkue ilmoittautunut', 'home.teamRegisteredMany': '{n} joukkuetta ilmoittautunut', 'home.seasonTag': 'KAUSI {year} · {n} TURNAUSTA',
@@ -6861,7 +6872,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Nome *', 'registerAccount.lastNameLabel': 'Cognome *', 'registerAccount.emailLabel': 'Email *', 'registerAccount.phoneLabel': 'Telefono *',
       'registerAccount.passwordLabel': 'Password *', 'registerAccount.confirmPasswordLabel': 'Conferma Password *',
       'registerAccount.consentLabel': "Acconsento al trattamento dei miei dati per la creazione dell'account. *", 'registerAccount.submitBtn': 'Crea Account',
-      'registerAccount.switchText': 'Hai già un account?', 'registerAccount.switchBtn': 'Accedi', 'footer.questions': 'Domande?', 'footer.imprint': 'Note legali',
+      'registerAccount.switchText': 'Hai già un account?', 'registerAccount.switchBtn': 'Accedi', 'footer.questions': 'Domande?', 'detail.mapLoad': "Mostra mappa", 'detail.mapNote': "La mappa è di Google. Caricandola, il tuo indirizzo IP viene inviato a Google.", 'footer.privacy': "Privacy", 'privacy.read': "Leggi l'informativa sulla privacy", 'footer.imprint': 'Note legali',
       'player.backLink': '← Indietro', 'home.subtitle': '{n} tornei in tutta Europa, tre formati – LoC 1000, 500 e 100.',
       'home.badgeOpen': 'Iscrizioni aperte', 'home.badgeCompleted': 'Concluso',
       'home.teamRegisteredOne': '{n} squadra iscritta', 'home.teamRegisteredMany': '{n} squadre iscritte', 'home.seasonTag': 'STAGIONE {year} · {n} TORNEI',
@@ -6901,7 +6912,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Prénom *', 'registerAccount.lastNameLabel': 'Nom *', 'registerAccount.emailLabel': 'E-mail *', 'registerAccount.phoneLabel': 'Téléphone *',
       'registerAccount.passwordLabel': 'Mot de passe *', 'registerAccount.confirmPasswordLabel': 'Confirmer le Mot de passe *',
       'registerAccount.consentLabel': "J'accepte le traitement de mes données pour la création du compte. *", 'registerAccount.submitBtn': 'Créer un Compte',
-      'registerAccount.switchText': 'Vous avez déjà un compte ?', 'registerAccount.switchBtn': 'Se Connecter', 'footer.questions': 'Des questions ?', 'footer.imprint': 'Mentions légales',
+      'registerAccount.switchText': 'Vous avez déjà un compte ?', 'registerAccount.switchBtn': 'Se Connecter', 'footer.questions': 'Des questions ?', 'detail.mapLoad': "Afficher la carte", 'detail.mapNote': "La carte vient de Google. En la chargeant, ton adresse IP est transmise à Google.", 'footer.privacy': "Confidentialité", 'privacy.read': "Lire la politique de confidentialité", 'footer.imprint': 'Mentions légales',
       'player.backLink': '← Retour', 'home.subtitle': "{n} tournois à travers l'Europe, trois formats – LoC 1000, 500 et 100.",
       'home.badgeOpen': 'Inscriptions ouvertes', 'home.badgeCompleted': 'Terminé',
       'home.teamRegisteredOne': '{n} équipe inscrite', 'home.teamRegisteredMany': '{n} équipes inscrites', 'home.seasonTag': 'SAISON {year} · {n} TOURNOIS',
@@ -6941,7 +6952,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Ime *', 'registerAccount.lastNameLabel': 'Prezime *', 'registerAccount.emailLabel': 'E-mail *', 'registerAccount.phoneLabel': 'Telefon *',
       'registerAccount.passwordLabel': 'Lozinka *', 'registerAccount.confirmPasswordLabel': 'Potvrdi Lozinku *',
       'registerAccount.consentLabel': 'Suglasan/na sam s obradom mojih podataka radi otvaranja računa. *', 'registerAccount.submitBtn': 'Otvori Račun',
-      'registerAccount.switchText': 'Već imate račun?', 'registerAccount.switchBtn': 'Prijava', 'footer.questions': 'Pitanja?', 'footer.imprint': 'Impresum'
+      'registerAccount.switchText': 'Već imate račun?', 'registerAccount.switchBtn': 'Prijava', 'footer.questions': 'Pitanja?', 'detail.mapLoad': "Prikaži kartu", 'detail.mapNote': "Karta dolazi od Googlea. Učitavanjem se tvoja IP adresa šalje Googleu.", 'footer.privacy': "Privatnost", 'privacy.read': "Pročitaj pravila privatnosti", 'footer.imprint': 'Impresum'
     },
     el: {
       'nav.tournaments': 'Τουρνουά', 'nav.ranking': 'Κατάταξη', 'nav.about': "Σχετικά", 'nav.imprint': 'Νομικές πληροφορίες', 'nav.login': 'Σύνδεση', 'nav.register': 'Εγγραφή', 'nav.logout': 'Αποσύνδεση',
@@ -6974,7 +6985,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Όνομα *', 'registerAccount.lastNameLabel': 'Επώνυμο *', 'registerAccount.emailLabel': 'Email *', 'registerAccount.phoneLabel': 'Τηλέφωνο *',
       'registerAccount.passwordLabel': 'Κωδικός πρόσβασης *', 'registerAccount.confirmPasswordLabel': 'Επιβεβαίωση Κωδικού Πρόσβασης *',
       'registerAccount.consentLabel': 'Συμφωνώ με την επεξεργασία των δεδομένων μου για τη δημιουργία λογαριασμού. *', 'registerAccount.submitBtn': 'Δημιουργία Λογαριασμού',
-      'registerAccount.switchText': 'Έχεις ήδη λογαριασμό;', 'registerAccount.switchBtn': 'Σύνδεση', 'footer.questions': 'Ερωτήσεις;', 'footer.imprint': 'Νομικές πληροφορίες'
+      'registerAccount.switchText': 'Έχεις ήδη λογαριασμό;', 'registerAccount.switchBtn': 'Σύνδεση', 'footer.questions': 'Ερωτήσεις;', 'detail.mapLoad': "Εμφάνιση χάρτη", 'detail.mapNote': "Ο χάρτης προέρχεται από την Google. Με τη φόρτωση, η διεύθυνση IP σου στέλνεται στην Google.", 'footer.privacy': "Απόρρητο", 'privacy.read': "Διάβασε την πολιτική απορρήτου", 'footer.imprint': 'Νομικές πληροφορίες'
     },
     tr: {
       'nav.tournaments': 'Turnuvalar', 'nav.ranking': 'Sıralama', 'nav.about': "Hakkında", 'nav.imprint': 'Yasal Bilgiler', 'nav.login': 'Giriş Yap', 'nav.register': 'Kayıt Ol', 'nav.logout': 'Çıkış Yap',
@@ -7007,7 +7018,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Ad *', 'registerAccount.lastNameLabel': 'Soyad *', 'registerAccount.emailLabel': 'E-posta *', 'registerAccount.phoneLabel': 'Telefon *',
       'registerAccount.passwordLabel': 'Şifre *', 'registerAccount.confirmPasswordLabel': 'Şifreyi Onayla *',
       'registerAccount.consentLabel': 'Hesap oluşturma için verilerimin işlenmesini kabul ediyorum. *', 'registerAccount.submitBtn': 'Hesap Oluştur',
-      'registerAccount.switchText': 'Zaten bir hesabın var mı?', 'registerAccount.switchBtn': 'Giriş Yap', 'footer.questions': 'Sorularınız mı var?', 'footer.imprint': 'Yasal Bilgiler'
+      'registerAccount.switchText': 'Zaten bir hesabın var mı?', 'registerAccount.switchBtn': 'Giriş Yap', 'footer.questions': 'Sorularınız mı var?', 'detail.mapLoad': "Haritayı göster", 'detail.mapNote': "Harita Google'dan gelir. Yüklediğinde IP adresin Google'a gönderilir.", 'footer.privacy': "Gizlilik", 'privacy.read': "Gizlilik politikasını oku", 'footer.imprint': 'Yasal Bilgiler'
     },
     no: {
       'nav.tournaments': 'Turneringer', 'nav.ranking': 'Rangering', 'nav.about': "Om oss", 'nav.imprint': 'Impressum', 'nav.login': 'Logg inn', 'nav.register': 'Registrer', 'nav.logout': 'Logg ut',
@@ -7040,7 +7051,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Fornavn *', 'registerAccount.lastNameLabel': 'Etternavn *', 'registerAccount.emailLabel': 'E-post *', 'registerAccount.phoneLabel': 'Telefon *',
       'registerAccount.passwordLabel': 'Passord *', 'registerAccount.confirmPasswordLabel': 'Bekreft Passord *',
       'registerAccount.consentLabel': 'Jeg godtar behandlingen av mine data for kontoopprettelse. *', 'registerAccount.submitBtn': 'Opprett Konto',
-      'registerAccount.switchText': 'Har du allerede en konto?', 'registerAccount.switchBtn': 'Logg Inn', 'footer.questions': 'Spørsmål?', 'footer.imprint': 'Impressum'
+      'registerAccount.switchText': 'Har du allerede en konto?', 'registerAccount.switchBtn': 'Logg Inn', 'footer.questions': 'Spørsmål?', 'detail.mapLoad': "Vis kart", 'detail.mapNote': "Kartet kommer fra Google. Når du laster det, sendes IP-adressen din til Google.", 'footer.privacy': "Personvern", 'privacy.read': "Les personvernerklæringen", 'footer.imprint': 'Impressum'
     }
   };
 
@@ -7290,7 +7301,7 @@ var CLUBS = [
   })();
 
   function setView(view) {
-    ['landing','home','detail','compselect','register','live','schedule','court','club','player','ranking','admin','impressum','login','registeraccount','exchange','inbox','kit','partner','brandpreview','about','team','rules','resetpw','news'].forEach(function(v) {
+    ['landing','home','detail','compselect','register','live','schedule','court','club','player','ranking','admin','impressum','login','registeraccount','exchange','inbox','kit','partner','brandpreview','about','team','rules','privacy','resetpw','news'].forEach(function(v) {
       document.getElementById('view-' + v).hidden = v !== view;
     });
     document.body.classList.toggle('court-mode', view === 'court');
@@ -7383,6 +7394,8 @@ var CLUBS = [
       showAbout();
     } else if (p[0] === 'team' && SHOW_TEAM_PAGE) {
       showTeam();
+    } else if (p[0] === 'privacy') {
+      showPrivacy();
     } else if (p[0] === 'rules') {
       showRules();
     } else if (p[0] === 'news') {
@@ -12633,7 +12646,7 @@ var CLUBS = [
     }).join('');
     var addr = t.venueAddress || '';
     var map = addr
-      ? '<div class="venue-map"><iframe title="' + esc(t.name) + ' map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + encodeURIComponent(addr) + '&z=15&output=embed"></iframe>' +
+      ? '<div class="venue-map"><div class="venue-map-ask"><button type="button" class="btn btn-cyan btn-sm" data-load-map="' + esc(addr) + '" data-map-title="' + esc(t.name) + ' map">' + esc(uiText('detail.mapLoad')) + '</button><p>' + esc(uiText('detail.mapNote')) + '</p></div>' +
         '<a class="btn btn-cyan btn-sm venue-route" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr) + '" target="_blank" rel="noopener">' + esc(uiText('detail.directions')) + '</a></div>'
       : '';
     return '<div class="venue-head"><h2>' + uiEdit('detail.venueHeading') + '</h2>' + toggle + '</div><div class="venue-wrap' + (map ? ' has-map' : '') + '">' + map + '<div class="detail-info-grid">' + rows + '</div></div>';
@@ -19483,6 +19496,7 @@ var CLUBS = [
           '<div class="form-group"><label>' + uiEdit('register.vatNumberLabel') + '</label><input id="rVatNumber" placeholder="' + esc(uiText('register.vatNumberPlaceholder')) + '"></div>' +
         '</div>' +
         '<label class="checkbox-row"><input type="checkbox" id="rConsent" required><span>' + uiEdit('register.consentLabel') + '</span></label>' +
+        '<a class="rules-link" href="#/privacy" target="_blank" rel="noopener">' + esc(uiText('privacy.read')) + ' ↗</a>' +
         '<label class="checkbox-row"><input type="checkbox" id="rRules" required><span>' + uiEdit('register.rulesLabel') + '</span></label>' +
         '<a class="rules-link" href="#/rules" target="_blank" rel="noopener">' + esc(uiText('register.rulesLink')) + ' ↗</a>' +
         '<button type="submit" class="btn btn-cyan btn-block">' + uiText('register.submitBtn') + '</button>' +
@@ -19722,18 +19736,43 @@ var CLUBS = [
      IMPRINT
      ================================================================== */
   // Imprint as a set of cards: company, contact (tap to mail/call), the
-  // legal register data with copy buttons, and the dispute-resolution note.
+  // legal register data with copy buttons.
   var IMP_ICONS = {"building": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 21h18M5 21V5l7-3 7 3v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4\"/></svg>", "mail": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/></svg>", "phone": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z\"/></svg>", "user": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/></svg>", "doc": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z\"/><path d=\"M14 3v6h6M8 13h8M8 17h5\"/></svg>", "scale": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v18M7 21h10M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z\"/></svg>", "pen": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/></svg>", "map": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/></svg>"};
   var IMP_TEXT = {
     en: { operator:'Website operator', owner:'Owner', contact:'Contact', touch:'Get in Touch', touchSub:'Questions about tournaments, registrations or partnerships.',
           md:'Managing Director', court:'Court of Registration &amp; No.', vat:'VAT Identification Number', resp:'Responsible for Content', respText:'Benedikt Hofmann-Wellenhof, address as above.',
-          odr:'EU Online Dispute Resolution', odrText:'The European Commission provides a platform for Online Dispute Resolution (ODR): {link}. We are neither willing nor obliged to participate in dispute resolution proceedings in front of a consumer arbitration board.',
           copy:'Copy', copied:'Copied ✓', manual:'Select & copy manually', copyReg:'Copy registration number', copyVat:'Copy VAT number', details:'Imprint details', country:'Austria' },
     de: { operator:'Betreiber der Website', owner:'Inhaber', contact:'Kontakt', touch:'Schreib uns', touchSub:'Fragen zu Turnieren, Anmeldungen oder Partnerschaften.',
           md:'Geschäftsführer', court:'Firmenbuchgericht &amp; -nummer', vat:'UID-Nummer', resp:'Verantwortlich für den Inhalt', respText:'Benedikt Hofmann-Wellenhof, Anschrift wie oben.',
-          odr:'EU-Online-Streitbeilegung', odrText:'Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: {link}. Wir sind weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
           copy:'Kopieren', copied:'Kopiert ✓', manual:'Bitte manuell kopieren', copyReg:'Firmenbuchnummer kopieren', copyVat:'UID-Nummer kopieren', details:'Angaben zum Impressum', country:'Österreich' }
   };
+  // Privacy policy: German for German visitors, English for everyone else.
+  // Legal text, so it lives here and not in the on-page editor.
+  var PRIVACY_TEXT = {
+    de: {"title": "Datenschutzerklärung", "updated": "Stand: 15. Dezember 2026", "sections": [["Verantwortlicher", "Bolao GmbH, Glacisstraße 65, 8010 Graz, Österreich. FN 467717 w. E-Mail: office@bolao-sports.com, Telefon: +43 660 6577498. Diese Erklärung gilt für die Website footvolleyleagueofchampions.com."], ["Besuch der Website", "Beim Aufruf werden technisch notwendige Daten übertragen, etwa IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browsertyp. Die Website liegt bei GitHub (GitHub, Inc., USA). Inhalte, Programmbibliotheken und Bilder werden von Google-Servern geladen (Firebase, gstatic.com). Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren, funktionierenden Website (Art. 6 Abs. 1 lit. f DSGVO).", "Wir verwenden keine Werbe- oder Analyse-Cookies. Schriften sind auf unserer eigenen Website gespeichert und werden nicht von Google Fonts geladen."], ["Speicherung auf deinem Gerät", "Im Speicher deines Browsers legen wir nur ab, was für die Funktionen nötig ist: Login-Sitzung, gewählte Sprache, Ansichtseinstellungen und die Information, für welches Turnier du dich angemeldet hast. Du kannst diese Daten jederzeit in den Browser-Einstellungen löschen (§ 165 Abs. 3 TKG 2021)."], ["Spielerkonto und Profil", "Ein Konto ist ab 16 Jahren möglich, für Jüngere nur mit Zustimmung der Eltern. Für ein Konto verarbeiten wir Name, E-Mail-Adresse, Telefonnummer und Passwort. Das Passwort wird von Google Firebase verwaltet und ist für uns nicht lesbar. Freiwillig sind Geburtsdatum, Größe, Geburtsort, Heimverein, Fotos und Video. Für die Anmeldung zu einem Turnier ist der Heimverein nötig.", "Öffentlich sichtbar sind Name, Alter, Größe, Geburtsort, Heimverein, Fotos, Video und sportliche Statistiken, soweit angegeben. Zur Berechnung des Alters sind Geburtsmonat und Geburtsjahr technisch abrufbar. Nicht öffentlich sind E-Mail-Adresse, Telefonnummer und das genaue Geburtsdatum.", "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO), bei freiwilligen Angaben deine Einwilligung (lit. a). Du kannst sie jederzeit für die Zukunft widerrufen."], ["Anmeldung zu Turnieren", "Wir verarbeiten Name, E-Mail-Adresse, Telefonnummer, Name des Partners, Verein, Division, Trikotdaten (Schnitt, Größe, Aufdruck), gewählte Anmeldeoption, Zahlungsstatus, Zeitpunkt und die Zustimmung zu den Regeln. Wer eine Rechnung für ein Unternehmen möchte, gibt Firmenname und UID-Nummer an. Die Daten werden in Google Sheets gespeichert. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).", "Öffentlich sichtbar sind die Namen des Teams, der Verein, die Division und der Status der Anmeldung.", "Wenn du einen Partner anmeldest, gib seine Daten nur mit seinem Wissen an und weise ihn auf diese Erklärung hin. Die Daten des Partners erhalten wir von der anmeldenden Person."], ["Zahlung", "Bei Online-Zahlung wirst du zu Stripe weitergeleitet (Stripe Payments Europe, Ltd., Irland). Kartendaten gibst du direkt bei Stripe ein, wir erhalten sie nicht. Bei einigen Turnieren zahlst du direkt an den örtlichen Veranstalter, zum Beispiel per PayPal oder Revolut. Dann gelten zusätzlich die Datenschutzbestimmungen dieser Anbieter. Der örtliche Veranstalter (bei Stockholm 100: Sebastian Sanchez) nutzt die Teamliste und, soweit nötig, die gewählte Anmeldeoption, um Zahlungen zuzuordnen und das Turnier durchzuführen."], ["Ergebnisse, Ranglisten, Fotos und Berichte", "Wir veröffentlichen Teams, Ergebnisse, Spielpläne, Ranglisten und Berichte mit Namen und Verein, auch von Personen ohne Konto. Die Daten stammen aus Anmeldungen und Turnierergebnissen. Rechtsgrundlage ist unser berechtigtes Interesse, über die Sportserie zu berichten (Art. 6 Abs. 1 lit. f DSGVO). Du kannst aus Gründen deiner besonderen Situation widersprechen. Bei unseren Turnieren wird fotografiert und gefilmt. Aufnahmen veröffentlichen wir auf der Website und in sozialen Medien, um über die Turniere zu berichten. Die Teilnehmenden informieren wir darüber vor dem Turnier. Wenn du auf einer Aufnahme nicht gezeigt werden möchtest, schreib uns."], ["Partnersuche und Nachrichten", "Einträge in der Partnersuche sehen alle eingeloggten Nutzer. Nachrichten sind für die beiden Beteiligten gedacht. Administratoren können sie technisch einsehen und tun das nur, wenn es nötig ist, etwa bei Missbrauch oder technischen Problemen. Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b und f DSGVO."], ["Fehlermeldungen", "Über „Report a bug“ erhalten wir deinen Text, die betroffene Seite, Geräteangaben, technische Fehler und, falls beigefügt, ein Bildschirmfoto. Bist du eingeloggt, kommen Name und E-Mail-Adresse dazu. Die Meldung wird auch per E-Mail an uns geschickt. Rechtsgrundlage ist unser Interesse an der Fehlerbehebung (Art. 6 Abs. 1 lit. f DSGVO)."], ["Karten, Links und Zusatzfunktionen", "Auf manchen Turnierseiten zeigen wir eine Karte von Google Maps. Sie wird erst geladen, wenn du auf „Karte anzeigen“ klickst. Dabei wird deine IP-Adresse an Google übertragen (Einwilligung, Art. 6 Abs. 1 lit. a DSGVO).", "Für das Erstellen mancher Bilder zum Teilen wird eine Programmbibliothek von Cloudflare (cdnjs) geladen; dabei wird deine IP-Adresse übertragen. Zur Organisation nutzen wir bei Turnieren auch WhatsApp-Gruppen (WhatsApp Ireland Limited). Andere Mitglieder der Gruppe sehen dort deine Telefonnummer und deinen Profilnamen. Für verlinkte Seiten wie Instagram, bolao.shop oder bolao.tv gelten deren eigene Bestimmungen.", "Push-Nachrichten erhältst du nur, wenn du sie in deinem Browser erlaubst. Dafür speichern wir eine Gerätekennung bei Google Firebase. Du kannst die Erlaubnis jederzeit zurückziehen."], ["Empfänger und Übermittlung in Drittländer", "Wir setzen Google (Firebase, Google Sheets, Apps Script), GitHub und Stripe ein. Dabei können Daten in die USA gelangen. Grundlage sind der Angemessenheitsbeschluss zum EU-US Data Privacy Framework, soweit der Anbieter zertifiziert ist, sonst Standardvertragsklauseln der EU-Kommission."], ["Speicherdauer", "Kontodaten speichern wir, bis du die Löschung verlangst. Anmeldedaten löschen wir spätestens drei Jahre nach dem Turnier, Nachrichten und Fehlermeldungen spätestens nach einem Jahr. Rechnungen und Zahlungsbelege bewahren wir wegen gesetzlicher Pflichten sieben Jahre auf (§ 132 BAO). Ergebnisse und Ranglisten bleiben als sportliches Archiv bestehen, solange kein berechtigter Widerspruch vorliegt."], ["Minderjährige", "Wer unter 16 Jahre alt ist, darf ein Konto nur mit Zustimmung der Eltern anlegen. Eltern können sich jederzeit an office@bolao-sports.com wenden."], ["Deine Rechte", "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Einwilligungen kannst du jederzeit widerrufen. Schreib dafür an office@bolao-sports.com, auch wenn du dein Konto löschen möchtest.", "Du kannst dich bei der Österreichischen Datenschutzbehörde beschweren: Barichgasse 40–42, 1030 Wien, dsb.gv.at. Es findet keine automatisierte Entscheidung und kein Profiling im Sinne von Art. 22 DSGVO statt."]]},
+    en: {"title": "Privacy Policy", "updated": "Last updated: 15 December 2026", "sections": [["Controller", "Bolao GmbH, Glacisstraße 65, 8010 Graz, Austria. Company register no. FN 467717 w. Email: office@bolao-sports.com, phone: +43 660 6577498. This policy applies to the website footvolleyleagueofchampions.com."], ["Visiting the website", "When you open the website, technically necessary data is transmitted, such as your IP address, the time, the address you open and your browser type. The website is hosted by GitHub (GitHub, Inc., USA). Content, program libraries and images are loaded from Google servers (Firebase, gstatic.com). The legal basis is our legitimate interest in a secure, working website (Art. 6(1)(f) GDPR).", "We do not use advertising or analytics cookies. Fonts are stored on our own website and are not loaded from Google Fonts."], ["Storage on your device", "We only store what the website's functions need in your browser: your login session, chosen language, display settings and which tournament you have registered for. You can delete this data at any time in your browser settings (Section 165(3) Austrian Telecommunications Act 2021)."], ["Player account and profile", "You can have an account from the age of 16; anyone younger needs their parents' consent. For an account we process your name, email address, phone number and password. The password is managed by Google Firebase and we cannot read it. Date of birth, height, birthplace, home club, photos and video are voluntary. A home club is required to register for a tournament.", "Publicly visible are your name, age, height, birthplace, home club, photos, video and sports statistics, where provided. Your month and year of birth are technically accessible because they are used to calculate your age. Your email address, phone number and exact date of birth are not public.", "The legal basis is performance of the user contract (Art. 6(1)(b) GDPR) and, for voluntary information, your consent (Art. 6(1)(a)). You can withdraw it at any time for the future."], ["Tournament registration", "We process your name, email address, phone number, partner's name, club, division, jersey details (fit, size, print), chosen registration option, payment status, time and acceptance of the rules. If you need a business invoice, you also provide a company name and VAT number. The data is stored in Google Sheets. The legal basis is performance of a contract (Art. 6(1)(b) GDPR).", "The team's names, club, division and registration status are publicly visible.", "If you register a partner, only enter their data with their knowledge and point them to this policy. We receive the partner's data from the person who registers."], ["Payment", "For online payment you are redirected to Stripe (Stripe Payments Europe, Ltd., Ireland). You enter card details directly with Stripe and we do not receive them. For some tournaments you pay the local organizer directly, for example by PayPal or Revolut. The privacy terms of those providers then also apply. The local organizer (Sebastian Sanchez for Stockholm 100) uses the team list and, where needed, the chosen registration option to match payments and run the tournament."], ["Results, rankings, photos and reports", "We publish teams, results, schedules, rankings and reports with names and clubs, including those of people without an account. The data comes from registrations and tournament results. The legal basis is our legitimate interest in reporting on the sports series (Art. 6(1)(f) GDPR). You can object on grounds relating to your particular situation. Photos and videos are taken at our tournaments. We publish them on the website and on social media to report on the tournaments. We inform participants of this before the tournament. If you do not want to be shown in a photo or video, write to us."], ["Partner search and messages", "Partner search entries are visible to all logged-in users. Messages are intended for the two people involved. Administrators can technically access them and do so only where necessary, for example in cases of abuse or technical problems. The legal bases are Art. 6(1)(b) and (f) GDPR."], ["Bug reports", "“Report a bug” sends us your text, the page concerned, device details, technical errors and, if attached, a screenshot. If you are logged in, your name and email address are included. The report is also sent to us by email. The legal basis is our interest in fixing errors (Art. 6(1)(f) GDPR)."], ["Maps, links and additional functions", "Some tournament pages show a Google Maps map. It only loads when you click “Show map”. Your IP address is then transmitted to Google (consent, Art. 6(1)(a) GDPR).", "To create some share images, a program library is loaded from Cloudflare (cdnjs), which transmits your IP address. We also use WhatsApp groups (WhatsApp Ireland Limited) to organize tournaments. Other group members can see your phone number and profile name there. Linked websites such as Instagram, bolao.shop or bolao.tv have their own privacy terms.", "You only receive push messages if you allow them in your browser. For this we store a device identifier with Google Firebase. You can withdraw permission at any time."], ["Recipients and transfers to third countries", "We use Google (Firebase, Google Sheets, Apps Script), GitHub and Stripe. Data may be transferred to the USA. The basis is the adequacy decision on the EU-US Data Privacy Framework where the provider is certified, otherwise the European Commission's standard contractual clauses."], ["Storage period", "We keep account data until you request deletion. We delete registration data no later than three years after the tournament, and messages and bug reports after one year at the latest. We keep invoices and payment records for seven years due to legal obligations (Section 132 Austrian Federal Fiscal Code). Results and rankings remain as a sports archive unless there is a justified objection."], ["Minors", "Anyone under 16 may only create an account with their parents' consent. Parents can contact office@bolao-sports.com at any time."], ["Your rights", "You have the right to access, rectification, erasure, restriction, data portability and objection. You can withdraw consent at any time. Write to office@bolao-sports.com, also if you want your account deleted.", "You can lodge a complaint with the Austrian Data Protection Authority: Barichgasse 40–42, 1030 Vienna, dsb.gv.at. There is no automated decision-making or profiling within the meaning of Art. 22 GDPR."]]}
+  };
+  function showPrivacy() {
+    var lang = currentLang === 'de' ? 'de' : 'en', T = PRIVACY_TEXT[lang];
+    document.getElementById('privacyContent').innerHTML = '<div lang="' + lang + '"><section class="pt-hero"><div class="pt-hero-copy"><h1>' + esc(T.title) + '</h1><span class="rl-meta">' + esc(T.updated) + '</span></div></section>' +
+      T.sections.map(function(sec, i) {
+        return '<article class="rl-section"><span class="rl-num" aria-hidden="true">' + (i + 1) + '</span><h2 class="pv-h">' + esc(sec[0]) + '</h2><div class="rl-body">' +
+          sec.slice(1).map(function(x) { return '<p>' + esc(x).replace(/office@bolao-sports\.com/g, '<a href="mailto:office@bolao-sports.com">$&</a>') + '</p>'; }).join('') + '</div></article>';
+      }).join('') + '</div>';
+    setView('privacy');
+  }
+
+  // Google Maps only loads after a click: until then nothing is sent to Google.
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest && e.target.closest('[data-load-map]');
+    if (!btn) return;
+    var frame = document.createElement('iframe');
+    frame.title = btn.dataset.mapTitle;
+    frame.referrerPolicy = 'no-referrer-when-downgrade';
+    frame.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(btn.dataset.loadMap) + '&z=15&output=embed';
+    btn.closest('.venue-map-ask').replaceWith(frame);
+  });
+
   function showImpressum() {
     var T = IMP_TEXT[currentLang] || IMP_TEXT.en;
     var band = document.querySelector('#view-impressum .page-band h1');
@@ -19742,7 +19781,6 @@ var CLUBS = [
     if (bandMeta) bandMeta.innerHTML = '<span>Bolao GmbH</span><span>Graz · ' + T.country + '</span>';
     var kick = function(icon, label) { return '<div class="imp-kicker">' + IMP_ICONS[icon] + '<span>' + label + '</span></div>'; };
     var copyBtn = function(value, label) { return '<button type="button" class="imp-btn imp-copy" data-copy="' + esc(value) + '" aria-label="' + esc(label) + '">' + T.copy + '</button>'; };
-    var odrLink = '<a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>';
     var cards = [
       '<div class="imp-card">' + kick('building', T.operator) +
         '<h2 class="imp-title" translate="no">Bolao GmbH</h2>' +
@@ -19764,9 +19802,7 @@ var CLUBS = [
       '<div class="imp-card imp-third">' + kick('doc', T.vat) +
         '<div class="imp-row"><div class="imp-value">ATU72092512</div>' + copyBtn('ATU72092512', T.copyVat) + '</div></div>',
       '<div class="imp-card imp-wide">' + kick('pen', T.resp) +
-        '<p>' + T.respText + '</p></div>',
-      '<div class="imp-card imp-wide">' + kick('scale', T.odr) +
-        '<p>' + T.odrText.replace('{link}', odrLink) + '</p></div>'
+        '<p>' + T.respText + '</p></div>'
     ];
     var box = document.getElementById('impressumContent');
     box.innerHTML = '<h2 class="sr-only">' + T.details + '</h2><div class="imp-grid">' + cards.map(function(c, i) { return c.replace('class="imp-card', 'style="--i:' + i + '" class="imp-card'); }).join('') + '</div>';

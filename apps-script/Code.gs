@@ -89,7 +89,7 @@ function fsValue_(v) {
 function doGet(e) {
   try {
     var action = e.parameter.action;
-    if (action === 'list') return jsonOut_(listRegistrations_(e.parameter.tournamentId));
+    if (action === 'list') return jsonOut_(listRegistrations_(e.parameter.tournamentId, false));
     if (action === 'status') return jsonOut_(getStatus_(e.parameter.id));
     return jsonOut_({ error: 'unknown action' });
   } catch (err) {
@@ -108,6 +108,7 @@ function doPost(e) {
     if (body.action === 'register') return jsonOut_(user ? registerTeam_(body, user) : { error: 'login required' });
     if (body.action === 'createCheckout') return jsonOut_(user ? createCheckout_(body) : { error: 'login required' });
     if (body.action === 'sendPush') return jsonOut_(user ? sendPush_(body, user) : { error: 'login required' });
+    if (body.action === 'adminList') return jsonOut_(isAdmin_(user) ? listRegistrations_(body.tournamentId, true) : { error: 'not authorized' });
     if (body.action === 'markPaid') return jsonOut_(isAdmin_(user) ? markPaid_(body) : { error: 'not authorized' });
     if (body.action === 'deleteRegistration') return jsonOut_(isAdmin_(user) ? deleteRegistration_(body) : { error: 'not authorized' });
     return jsonOut_({ error: 'unknown action' });
@@ -195,7 +196,9 @@ function indexMap_(header) {
 
 /* -------------------- Registrations -------------------- */
 
-function listRegistrations_(tournamentId) {
+// The public list only holds what the tournament page shows. Jersey data, the
+// chosen options and the accepted rules version are for admins (full = true).
+function listRegistrations_(tournamentId, full) {
   var sh = getSheet_(REG_SHEET);
   var rows = sh.getDataRange().getValues();
   var header = rows.shift();
@@ -203,7 +206,7 @@ function listRegistrations_(tournamentId) {
   var out = [];
   rows.forEach(function(r) {
     if (r[idx.TournamentId] !== tournamentId) return;
-    out.push({
+    var reg = {
       id: r[idx.ID],
       firstName: r[idx.FirstName],
       lastName: r[idx.LastName],
@@ -213,16 +216,19 @@ function listRegistrations_(tournamentId) {
       status: r[idx.Status],
       uid: r[idx.UserId],
       partnerUid: r[idx.PartnerId],
-      jerseyFit: r[idx.JerseyFit],
-      jerseySize: r[idx.JerseySize],
-      jerseyName: r[idx.JerseyName],
-      partnerJerseyFit: r[idx.PartnerJerseyFit],
-      partnerJerseySize: r[idx.PartnerJerseySize],
-      partnerJerseyName: r[idx.PartnerJerseyName],
-      partnerClub: idx.PartnerClub != null ? r[idx.PartnerClub] : '',
-      rulesVersion: idx.RulesVersion != null ? r[idx.RulesVersion] : '',
-      options: idx.Options != null ? r[idx.Options] : ''
-    });
+      partnerClub: idx.PartnerClub != null ? r[idx.PartnerClub] : ''
+    };
+    if (full) {
+      reg.jerseyFit = r[idx.JerseyFit];
+      reg.jerseySize = r[idx.JerseySize];
+      reg.jerseyName = r[idx.JerseyName];
+      reg.partnerJerseyFit = r[idx.PartnerJerseyFit];
+      reg.partnerJerseySize = r[idx.PartnerJerseySize];
+      reg.partnerJerseyName = r[idx.PartnerJerseyName];
+      reg.rulesVersion = idx.RulesVersion != null ? r[idx.RulesVersion] : '';
+      reg.options = idx.Options != null ? r[idx.Options] : '';
+    }
+    out.push(reg);
   });
   return out;
 }
