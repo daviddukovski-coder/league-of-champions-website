@@ -11,8 +11,6 @@
  *   FCM_SERVICE_ACCOUNT_JSON – full contents of a Firebase service account JSON key
  *                              (Firebase Console → Project settings → Service accounts
  *                              → Generate new private key), pasted as one value
- *   FIREBASE_API_KEY        – the site's public Firebase web API key (used to verify
- *                              the login token every signed-in request carries)
  *   ADMIN_UIDS              – comma-separated Firebase user ids with admin rights
  *                              (Firebase Console → Authentication → Users → User UID)
  *   BUG_REPORT_EMAIL        – optional: where bug-report emails go (default: the
@@ -37,6 +35,10 @@
 
 var REG_SHEET = 'Registrations';
 
+// The site's public Firebase web API key — the same one index.html sends to
+// every browser, so not a secret. Used to verify login tokens.
+var FIREBASE_WEB_API_KEY = 'AIzaSyDKJ4a2LPDL6PmKrUFr9B8i_6sdIIDl65M';
+
 // Keep in sync with the TOURNAMENTS fee values in index.html.
 // The fee charged is always looked up here server-side — never trust
 // an amount sent from the browser.
@@ -53,9 +55,9 @@ var TOURNAMENTS = {
 function tournamentConfig_(id) {
   if (TOURNAMENTS[id]) return TOURNAMENTS[id];
   var props = PropertiesService.getScriptProperties();
-  var key = props.getProperty('FIREBASE_API_KEY');
+  var key = FIREBASE_WEB_API_KEY;
   var project = props.getProperty('FCM_PROJECT_ID') || 'league-of-champions-website';
-  if (!key || !id) return null;
+  if (!id) return null;
   var res = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + project + '/databases/(default)/documents/content/site?key=' + key, { muteHttpExceptions: true });
   if (res.getResponseCode() !== 200) return null;
   var site = fsValue_({ mapValue: JSON.parse(res.getContentText()) }) || {};
@@ -151,16 +153,14 @@ function verifyUser_(idToken) {
   var key = 'tok_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, idToken));
   var hit = cache.get(key);
   if (hit) return hit === '-' ? null : JSON.parse(hit);
-  var apiKey = PropertiesService.getScriptProperties().getProperty('FIREBASE_API_KEY');
-  if (!apiKey) throw new Error('FIREBASE_API_KEY not configured (Script Properties).');
-  var res = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(apiKey), {
+  var res = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(FIREBASE_WEB_API_KEY), {
     method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: idToken }), muteHttpExceptions: true
   });
   var data = {};
   try { data = JSON.parse(res.getContentText()); } catch (e) {}
   var u = data.users && data.users[0];
   var user = u && u.localId ? { uid: u.localId, email: u.email || '' } : null;
-  cache.put(key, user ? JSON.stringify(user) : '-', 300);
+  cache.put(key, user ? JSON.stringify(user) : '-', user ? 300 : 30);
   return user;
 }
 
