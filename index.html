@@ -885,6 +885,8 @@
   .reg-options-chev { flex:none; width:10px; height:10px; margin:-4px 6px 0 0; border:solid var(--cyan); border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform 0.2s; }
   .reg-options details[open] .reg-options-chev { transform:rotate(225deg); margin-top:6px; }
   @media (prefers-reduced-motion:reduce) { .reg-options-chev { transition:none; } }
+  .glance-venue { color:#fff; font-weight:600; }
+  .glance-venue::after { content:'\A'; white-space:pre; }
   .reg-options ul { list-style:none; margin:0; padding:0; }
   .reg-options li { display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid var(--border); }
   .reg-options li strong { white-space:nowrap; }
@@ -12676,7 +12678,7 @@ var CLUBS = [
     };
     return '<section class="glance" aria-label="' + esc(uiText('detail.glanceHeading')) + '">' +
       cell(uiEdit('detail.whenLabel'), esc(t.dateLabel) + ' ' + esc((t.dateSort || '').slice(0, 4))) +
-      cell(uiEdit('detail.whereLabel'), esc(t.city), esc(t.country)) +
+      cell(uiEdit('detail.whereLabel'), esc(t.city), (t.venueName || isAdmin ? '<span class="glance-venue' + (t.venueName ? '' : ' admin-only') + '">' + editTextHtml(t.id, 'venueName', t.venueName || '', t.venueName || 'Add venue', 'venue name') + '</span>' : '') + esc(t.country)) +
       cell(uiEdit('detail.formatLabel'), uiEdit('detail.formatValue')) +
       (fan ? '' : cell(uiEdit('detail.feeLabel'), editTextHtml(t.id, 'fee', t.fee || '', feeText(t), 'entry fee'), !t.fee ? '' : t.feePer === 'person' ? esc(uiText('detail.perPerson')) : hasFeeOptions(t) ? '' : 'per team')) +
       (fan ? '' : cell(uiEdit('detail.deadlineLabel'), editTextHtml(t.id, 'deadline', t.deadline || '', t.deadline || '–', 'registration deadline'), dl ? esc(dl) : '', dl === uiText('detail.regClosed') ? 'is-closed' : 'is-open')) +
