@@ -876,6 +876,15 @@
   .reg-options { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:16px 40px; margin:20px 0; padding:20px 22px; border:1px solid var(--border); border-radius:var(--radius); text-align:left; }
   .reg-options h3 { margin:0 0 8px; font-size:22px; }
   .reg-options h3 small { font:600 13px/1 'Geist', 'Poppins', sans-serif; letter-spacing:0.02em; color:var(--cyan); margin-left:6px; }
+  .reg-options { align-items:start; }
+  .reg-options summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; cursor:pointer; list-style:none; border-radius:8px; }
+  .reg-options summary::-webkit-details-marker { display:none; }
+  .reg-options summary:focus-visible { outline:2px solid var(--cyan); outline-offset:4px; }
+  .reg-options summary h3 { margin:0; }
+  .reg-options > div > h3 { display:flex; align-items:center; min-height:44px; margin:0; }
+  .reg-options-chev { flex:none; width:10px; height:10px; margin:-4px 6px 0 0; border:solid var(--cyan); border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform 0.2s; }
+  .reg-options details[open] .reg-options-chev { transform:rotate(225deg); margin-top:6px; }
+  @media (prefers-reduced-motion:reduce) { .reg-options-chev { transition:none; } }
   .reg-options ul { list-style:none; margin:0; padding:0; }
   .reg-options li { display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-bottom:1px solid var(--border); }
   .reg-options li strong { white-space:nowrap; }
@@ -12651,11 +12660,11 @@ var CLUBS = [
   function hasFeeOptions(t) { return Array.isArray(t.feeOptions) && t.feeOptions.length > 0; }
   function hasPayInfo(t) { return Array.isArray(t.payInfo) && t.payInfo.length > 0; }
   function feeText(t) { return !t.fee ? '–' : hasFeeOptions(t) ? uiFormat('detail.feeFrom', { fee: '€' + t.fee }) : '€' + t.fee; }
-  function regOptionsHtml(t) {
+  function regOptionsHtml(t, open) {
     if (!hasFeeOptions(t) && !hasPayInfo(t)) return '';
     var rows = function(list, l, v) { return '<ul>' + list.map(function(o) { return '<li><span>' + esc(o[l]) + '</span><strong>' + v(o) + '</strong></li>'; }).join('') + '</ul>'; };
     return '<section class="reg-options">' +
-      (hasFeeOptions(t) ? '<div><h3>' + esc(uiText('detail.regOptions')) + (t.feePer === 'person' ? ' <small>' + esc(uiText('detail.perPerson')) + '</small>' : '') + '</h3>' + rows(t.feeOptions, 'label', function(o) { return '€' + esc(o.price); }) + '</div>' : '') +
+      (hasFeeOptions(t) ? '<details' + (open ? ' open' : '') + '><summary><h3>' + esc(uiText('detail.regOptions')) + (t.feePer === 'person' ? ' <small>' + esc(uiText('detail.perPerson')) + '</small>' : '') + '</h3><span class="reg-options-chev" aria-hidden="true"></span></summary>' + rows(t.feeOptions, 'label', function(o) { return '€' + esc(o.price); }) + '</details>' : '') +
       (hasPayInfo(t) ? '<div><h3>' + esc(uiText('detail.payment')) + '</h3>' + rows(t.payInfo, 'label', function(o) { return esc(o.value); }) +
         '<p>' + esc(uiText('detail.payReceipt')) + '</p></div>' : '') +
     '</section>';
@@ -19437,7 +19446,7 @@ var CLUBS = [
           '<div><span>' + uiEdit('register.teamLabel') + '</span><strong id="paySummaryTeam"></strong></div>' +
           '<div><span>' + uiEdit('register.feeLabel') + '</span><strong>' + (t.fee ? esc(feeText(t)) + (t.feePer === 'person' ? ' ' + esc(uiText('detail.perPerson')) : '') : '€0') + '</strong></div>' +
         '</div>' +
-        regOptionsHtml(t) +
+        regOptionsHtml(t, true) +
         '<button class="btn btn-cyan btn-block" id="payNowBtn"' + (hasPayInfo(t) ? ' style="display:none"' : '') + '>' + uiText('register.payBtn') + '</button>' +
         '<button class="btn-ghost" id="payLaterBtn">' + uiText('register.payLaterBtn') + '</button>' +
         (hasPayInfo(t) ? '' : '<p class="pay-note">' + uiEdit('register.payNote') + '</p>') +
