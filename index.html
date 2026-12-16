@@ -7,6 +7,26 @@
 <meta name="description" content="Tournament overview, info and team registration for the Footvolley League of Champions Tour.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0d63">
+<!-- SITE OFFLINE SWITCH: true = visitors only see the notice below, admins log in there and
+     see the whole site. Set to false to open the website again. -->
+<script>window.SITE_OFFLINE = true; if (window.SITE_OFFLINE) document.documentElement.classList.add('site-offline');</script>
+<style>
+  #offlineGate { display:none; }
+  html.site-offline body > *:not(#offlineGate) { display:none !important; }
+  html.site-offline #offlineGate { display:grid; place-items:center; min-height:100vh; min-height:100dvh; padding:32px 20px; box-sizing:border-box; text-align:center; color:#fff; font:400 16px/1.55 'Geist', 'Poppins', sans-serif; }
+  .offline-box { max-width:520px; width:100%; }
+  .offline-box img { width:96px; height:96px; }
+  .offline-box h1 { margin:20px 0 12px; font:400 clamp(40px, 10vw, 60px)/1 'Bebas Neue', sans-serif; letter-spacing:0.02em; }
+  .offline-box p { margin:0 0 12px; }
+  .offline-box a { color:#6ef2ff; }
+  .offline-box details { margin-top:36px; font-size:14px; }
+  .offline-box summary { display:inline-flex; align-items:center; min-height:44px; padding:0 12px; cursor:pointer; opacity:0.85; }
+  .offline-box form { display:grid; gap:10px; max-width:300px; margin:10px auto 0; text-align:left; }
+  .offline-box input { width:100%; min-height:46px; padding:0 14px; box-sizing:border-box; font-size:16px; color:#fff; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.4); border-radius:10px; }
+  .offline-box form button { min-height:46px; border:0; border-radius:10px; font:600 16px/1 'Geist', sans-serif; color:#0b0d63; background:#00f0ff; cursor:pointer; }
+  .offline-err { min-height:22px; color:#ffc9c9; }
+  .offline-legal { margin-top:28px !important; font-size:12.5px; opacity:0.8; }
+</style>
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <!-- Fonts are served from this site (assets/fonts), not from Google: no visitor data goes to Google. -->
 <style>
@@ -3522,6 +3542,23 @@
 </head>
 <body>
 
+<div id="offlineGate"><main class="offline-box">
+  <img src="assets/icon-192.png" alt="League of Champions">
+  <h1>We'll be right back</h1>
+  <p>Our website is currently offline. Registration is not open yet. Please check back soon.</p>
+  <p lang="de">Unsere Website ist gerade offline. Die Anmeldung ist noch nicht geöffnet. Bitte schau bald wieder vorbei.</p>
+  <p><a href="https://instagram.com/footvolleyleagueofchampions" target="_blank" rel="noopener">Instagram: @footvolleyleagueofchampions</a></p>
+  <details><summary>Team login</summary>
+    <form id="offlineForm">
+      <label for="offlineEmail">Email</label><input type="email" id="offlineEmail" autocomplete="username" required>
+      <label for="offlinePass">Password</label><input type="password" id="offlinePass" autocomplete="current-password" required>
+      <button type="submit">Log in</button>
+      <span class="offline-err" id="offlineErr" role="alert"></span>
+    </form>
+  </details>
+  <p class="offline-legal">Bolao GmbH, Wickenburggasse 34, 8010 Graz, Austria · FN 467717 w · <a href="mailto:office@bolao-sports.com">office@bolao-sports.com</a></p>
+</main></div>
+
 <nav class="nav">
   <div class="nav-inner">
     <button class="wordmark" id="homeLink">
@@ -4420,7 +4457,27 @@ var CLUBS = [
     if (!isAdmin) setEditMode(false);
     document.body.classList.toggle('is-admin', isAdmin);
     paintBugFab();
+    applyOfflineGate();
   }
+
+  // Site offline (switch in <head>): only admins get past the notice. Drawing
+  // the page again after opening it: sizes were 0 while it was hidden.
+  function applyOfflineGate() {
+    if (!window.SITE_OFFLINE) return;
+    var root = document.documentElement, was = root.classList.contains('site-offline');
+    root.classList.toggle('site-offline', !isAdmin);
+    if (was && isAdmin) setTimeout(function() { window.dispatchEvent(new Event('hashchange')); window.dispatchEvent(new Event('resize')); }, 0);
+  }
+  document.getElementById('offlineForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var err = document.getElementById('offlineErr');
+    err.textContent = '';
+    authLogin({ email: document.getElementById('offlineEmail').value.trim(), password: document.getElementById('offlinePass').value }).then(function() {
+      updateNavAuthUI();
+      document.getElementById('offlinePass').value = '';
+      if (!isAdmin) err.textContent = 'The website is offline. Only the team can log in right now.';
+    }).catch(function(x) { err.textContent = friendlyAuthError(x); });
+  });
 
   function setEditMode(on) {
     editMode = on;
