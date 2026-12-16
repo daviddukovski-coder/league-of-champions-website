@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>League of Champions Tour</title>
 <meta name="description" content="Tournament overview, info and team registration for the Footvolley League of Champions Tour.">
+<link rel="preconnect" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0d63">
 <!-- SITE OFFLINE SWITCH: true = visitors only see the notice below, admins log in there and
@@ -581,7 +583,7 @@
   .schedule-stage-grid .checkbox-row { margin-bottom:0; padding:6px 0; }
   .checkbox-row input { width:16px; height:16px; margin-top:3px; flex-shrink:0; accent-color:var(--cyan); }
   .checkbox-row span { font-size:12.5px; color:var(--text-muted); }
-  .form-error { color:#b3401f; font-size:13px; text-align:center; margin-top:12px; min-height:16px; }
+  .form-error { color:#ffb9a6; font-size:13px; text-align:center; margin-top:12px; min-height:16px; }
   .phone-field { display:flex; gap:8px; }
   .phone-field .phone-code-group { flex:0 0 110px; margin-bottom:0; }
   .phone-field .phone-code-group .combo-dropdown { width:260px; }
@@ -923,7 +925,7 @@
   .club-sep { opacity:0.5; }
   .profile-tours { margin-top:12px; }
   .cp-masthead { text-align:center; margin:0 auto 34px; max-width:980px; }
-  .cp-masthead h2 { font:400 clamp(46px,7vw,92px)/0.9 'Bebas Neue', sans-serif; letter-spacing:0.04em; margin:0; padding:14px 0 10px; border-top:3px solid #fff; border-bottom:1px solid rgba(255,255,255,0.55); box-shadow:0 -7px 0 -6px rgba(255,255,255,0.55); }
+  .cp-masthead :is(h1,h2) { font:400 clamp(46px,7vw,92px)/0.9 'Bebas Neue', sans-serif; letter-spacing:0.04em; margin:0; padding:14px 0 10px; border-top:3px solid #fff; border-bottom:1px solid rgba(255,255,255,0.55); box-shadow:0 -7px 0 -6px rgba(255,255,255,0.55); }
   .cp-mast-sub { display:block; margin-top:10px; font-size:12px; letter-spacing:0.22em; text-transform:uppercase; color:rgba(255,255,255,0.7); }
   .cp-book { position:relative; max-width:980px; margin:0 auto; outline:none; }
   .cp-book:focus-visible .cp-stage { box-shadow:0 0 0 3px var(--cyan); border-radius:8px; }
@@ -1617,7 +1619,7 @@
   /* Bracket: one metallic glass tile per team, stacked per match. */
   :root[data-design="ig"] .bracket-scroll .bracket-slot-block { background:none; border:none; box-shadow:none; padding:16px 0 0; }
   :root[data-design="ig"] .bracket-scroll .bracket-slot-block:hover { transform:none; box-shadow:none; }
-  :root[data-design="ig"] .bracket-scroll .match-code-badge { top:0; left:2px; background:transparent; color:rgba(255,255,255,0.55); font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:13px; letter-spacing:1px; padding:0; }
+  :root[data-design="ig"] .bracket-scroll .match-code-badge { top:0; left:2px; background:transparent; color:rgba(255,255,255,0.75); font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:13px; letter-spacing:1px; padding:0; }
   :root[data-design="ig"] .bracket-scroll .schedule-match-teams { gap:8px; }
   :root[data-design="ig"] .bracket-scroll .schedule-match-row,
   :root[data-design="ig"] .bracket-scroll .match-teams-line > .match-team,
@@ -1703,7 +1705,7 @@
   :root[data-design="ig"] .bracket-scroll .schedule-set-score { font-size:17px; min-width:18px; text-shadow:none; }
   :root[data-design="ig"] .bracket-scroll .match-team.tbd { font-size:13px; }
   :root[data-design="ig"] .bracket-scroll .bracket-round-title { font-size:18px; letter-spacing:0.8px; text-shadow:none; }
-  :root[data-design="ig"] .bracket-scroll .match-code-badge { font-size:11px; color:rgba(255,255,255,0.45); }
+  :root[data-design="ig"] .bracket-scroll .match-code-badge { font-size:12px; color:rgba(255,255,255,0.75); }
   :root[data-design="ig"] .bracket-scroll .is-final .schedule-match-row { border-color:rgba(255,210,63,0.7); }
   :root[data-design="ig"] .bracket-scroll .bracket-champion { padding:16px 14px; border-width:1px; border-color:rgba(255,255,255,0.6); }
   :root[data-design="ig"] .bracket-champion-trophy { width:40px; height:40px; }
@@ -3552,11 +3554,53 @@
   .bg-preview.is-transparent { background:repeating-conic-gradient(#8f96e8 0 25%, #c9ccf7 0 50%) 0 0 / 22px 22px; }
   .bg-preview img { display:block; width:100%; height:auto; }
   @media (max-width:640px) { .bg-fields { grid-template-columns:1fr; } }
+  /* ===== Web interface guidelines (2026-12-16): readable sizes, visible
+     keyboard focus, comfortable touch targets. Last block on purpose. ===== */
+  /* admins have two more buttons in the bar: wrap it earlier than for players */
+  @media (min-width:901px) and (max-width:1080px) {
+    :root[data-design="ig"] body.is-admin .nav-inner { flex-wrap:wrap; border-radius:22px; row-gap:6px; padding:8px 12px; }
+    :root[data-design="ig"] body.is-admin .nav-right { flex:1 1 100%; justify-content:flex-start; }
+    :root[data-design="ig"] body.is-admin .nav-links { margin-left:0; margin-right:0; }
+  }
+  .skip-link { position:fixed; left:12px; top:-80px; z-index:10000; padding:12px 18px; border-radius:10px; background:#00f2ff; color:#0b0d63; font:600 15px/1.2 'Geist', sans-serif; }
+  .skip-link:focus { top:12px; }
+  #main:focus { outline:none; }
+  button, a, summary, label, select, [role="link"] { touch-action:manipulation; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+  [role="link"][data-route]:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; border-radius:4px; }
+  .form-row { margin-bottom:18px; }
+  :root[data-design="ig"] :is(.glance-k, .stage-type-pill, .standings-table th, .history-table th, .countdown-unit, .ball-ad-caption, .ticker-meta, .badge, .status, .partner-fig small, .conversation-bubble-time, .ps-tags span, .tour-card-flag, .schedule-match-vs) { font-size:11px; }
+  :root[data-design="ig"] .hero-top .fx-stat-label, .led-board .countdown-unit { font-size:11px; }
+  :root[data-design="ig"] :is(.tournament-grid.is-overview, .tour-rail, .rc, .hero-next.is-ticket-host) :is(.tcard .badge, .tcard-soon) { font-size:11px; letter-spacing:0.04em; }
+  footer .foot-links > :is(button, a), .foot-brand-links > :is(button, a), .hero-browse, .btn-ghost { min-height:32px; }
+  /* direct children only: the admin pencils inside must stay hidden */
+  footer .foot-links > :is(button:not([hidden]), a), .glance-more { display:inline-flex; align-items:center; }
+  .glance-more { min-height:24px; }
+  /* the dots stay small, the area around them reacts */
+  .cp-dot { position:relative; }
+  :root[data-design="ig"] .schedule-match-winner, :root[data-design="ig"] .schedule-match-winner :is(.match-team, .team-name, .team-name-p, .team-name-amp, .schedule-set-score) { color:#63e6a8; }
+  .cp-dot::before { content:''; position:absolute; inset:-13px -4px; }
+  @media (max-width:760px) {
+    .form-row { gap:18px; }
+    /* iPhones zoom into the page when a field is smaller than 16px */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size:16px !important; }
+    :root[data-design="ig"] .nav-inner .lang-select { width:100px; max-width:100px; padding:5px 6px 5px 10px; font-weight:500; letter-spacing:0; }
+    :root[data-design="ig"] .nav-inner .auth-nav .btn { padding-left:12px; padding-right:12px; }
+    :root[data-design="ig"] .hero-top .fx-stat-label { font-size:11px; letter-spacing:0; text-transform:none; }
+    :root[data-design="ig"] .pod-pts { font-size:11px; letter-spacing:0.04em; }
+    .app-bar-item span { font-size:11px !important; letter-spacing:0; }
+    footer .foot-links > :is(button, a), .foot-brand-links > :is(button, a), .hero-browse, .btn-ghost, .rules-link, .imp-btn { min-height:40px; }
+    footer .foot-links { gap:4px 18px; }
+    .foot-brand-links > :is(button, a), .rules-link { display:inline-flex; align-items:center; }
+    .tab, .btn { min-height:40px; }
+    .layout-toggle button { min-width:40px; min-height:38px; }
+    .ig-link { width:38px; height:38px; }
+  }
 </style>
 </head>
 <body>
 
-<div id="offlineGate"><main class="offline-box">
+<div id="offlineGate"><div class="offline-box">
   <img src="assets/icon-192.png" alt="League of Champions">
   <h1>We'll be right back</h1>
   <p>Our website is currently offline. Registration is not open yet. Please check back soon.</p>
@@ -3571,8 +3615,9 @@
     </form>
   </details>
   <p class="offline-legal">Bolao GmbH, Wickenburggasse 34, 8010 Graz, Austria · FN 467717 w · <a href="mailto:office@bolao-sports.com">office@bolao-sports.com</a></p>
-</main></div>
+</div></div>
 
+<a href="#main" id="skipLink" class="skip-link">Skip to content</a>
 <nav class="nav">
   <div class="nav-inner">
     <button class="wordmark" id="homeLink">
@@ -3618,7 +3663,7 @@
   </div>
 </nav>
 
-<main>
+<main id="main" tabindex="-1">
   <div id="demoBanner" class="demo-banner" hidden><span data-ui-key="demoBanner.text">DEMO MODE – registrations are only stored locally in this browser (no real backend connected)</span></div>
 
   <section id="view-landing" class="view">
@@ -3761,11 +3806,11 @@
         <h1 data-ui-key="login.heading">Log In</h1>
         <div id="loginDemoNote" class="auth-demo-note" hidden><span data-ui-key="login.demoNote">Demo mode — accounts are only stored in this browser, not a real account service.</span></div>
         <form id="loginForm">
-          <div class="form-group"><label data-ui-key="login.emailLabel">Email *</label><input type="email" id="liEmail" autocomplete="email" required></div>
+          <div class="form-group"><label data-ui-key="login.emailLabel">Email *</label><input type="email" id="liEmail" autocomplete="username" spellcheck="false" autocapitalize="none" required></div>
           <div class="form-group"><label data-ui-key="login.passwordLabel">Password *</label><input type="password" id="liPassword" autocomplete="current-password" required></div>
           <p class="auth-forgot-row"><button type="button" class="btn-ghost" id="forgotOpen" data-ui-key="login.forgot">Forgot password?</button></p>
           <button type="submit" class="btn btn-cyan btn-block" data-ui-key="login.submitBtn">Log In</button>
-          <p id="loginError" class="form-error"></p>
+          <p id="loginError" class="form-error" role="alert"></p>
         </form>
         <p class="auth-switch"><span data-ui-key="login.switchText">Don't have an account yet?</span> <button class="btn-ghost" data-route="register-account" data-ui-key="login.switchBtn">Register</button></p>
         </div>
@@ -3793,7 +3838,7 @@
           <div class="form-group"><label data-ui-key="resetpw.newLabel">New password *</label><input type="password" id="rpPassword" minlength="6" autocomplete="new-password" required></div>
           <div class="form-group"><label data-ui-key="resetpw.confirmLabel">Repeat new password *</label><input type="password" id="rpPasswordConfirm" minlength="6" autocomplete="new-password" required></div>
           <button type="submit" class="btn btn-cyan btn-block" data-ui-key="resetpw.submit">Save new password</button>
-          <p id="rpError" class="form-error"></p>
+          <p id="rpError" class="form-error" role="alert"></p>
         </form>
         <div id="rpActions" class="auth-actions" hidden></div>
       </div>
@@ -3807,10 +3852,10 @@
         <div id="registerDemoNote" class="auth-demo-note" hidden><span data-ui-key="registerAccount.demoNote">Demo mode — accounts are only stored in this browser, not a real account service.</span></div>
         <form id="registerAccountForm">
           <div class="form-row">
-            <div class="form-group"><label data-ui-key="registerAccount.firstNameLabel">First Name *</label><input id="raFirstName" required></div>
-            <div class="form-group"><label data-ui-key="registerAccount.lastNameLabel">Last Name *</label><input id="raLastName" required></div>
+            <div class="form-group"><label data-ui-key="registerAccount.firstNameLabel">First Name *</label><input id="raFirstName" autocomplete="given-name" required></div>
+            <div class="form-group"><label data-ui-key="registerAccount.lastNameLabel">Last Name *</label><input id="raLastName" autocomplete="family-name" required></div>
           </div>
-          <div class="form-group"><label data-ui-key="registerAccount.emailLabel">Email *</label><input type="email" id="raEmail" required></div>
+          <div class="form-group"><label data-ui-key="registerAccount.emailLabel">Email *</label><input type="email" id="raEmail" autocomplete="email" spellcheck="false" autocapitalize="none" required></div>
           <div class="form-group">
             <label data-ui-key="registerAccount.phoneLabel">Phone *</label>
             <div class="phone-field">
@@ -3818,17 +3863,17 @@
                 <input id="raPhoneCode" autocomplete="off" value="+43" aria-label="Country code">
                 <div class="combo-dropdown" id="raPhoneCodeDropdown" hidden></div>
               </div>
-              <input type="tel" id="raPhone" required>
+              <input type="tel" id="raPhone" autocomplete="tel-national" required>
             </div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label data-ui-key="registerAccount.passwordLabel">Password *</label><input type="password" id="raPassword" minlength="6" required></div>
-            <div class="form-group"><label data-ui-key="registerAccount.confirmPasswordLabel">Confirm Password *</label><input type="password" id="raPasswordConfirm" minlength="6" required></div>
+            <div class="form-group"><label data-ui-key="registerAccount.passwordLabel">Password *</label><input type="password" id="raPassword" autocomplete="new-password" minlength="6" required></div>
+            <div class="form-group"><label data-ui-key="registerAccount.confirmPasswordLabel">Confirm Password *</label><input type="password" id="raPasswordConfirm" autocomplete="new-password" minlength="6" required></div>
           </div>
           <label class="checkbox-row"><input type="checkbox" id="raConsent" required><span data-ui-key="registerAccount.consentLabel">I agree to the processing of my data for account creation. *</span></label>
           <a class="rules-link" href="#/privacy" target="_blank" rel="noopener" data-ui-key="privacy.read">Read the privacy policy</a>
           <button type="submit" class="btn btn-cyan btn-block" data-ui-key="registerAccount.submitBtn">Create Account</button>
-          <p id="registerAccountError" class="form-error"></p>
+          <p id="registerAccountError" class="form-error" role="alert"></p>
         </form>
         <p class="auth-switch"><span data-ui-key="registerAccount.switchText">Already have an account?</span> <button class="btn-ghost" data-route="login" data-ui-key="registerAccount.switchBtn">Log In</button></p>
       </div>
@@ -4190,7 +4235,7 @@ var CLUBS = [
     },
   };
 
-  var AVATAR_COLORS = ['#1c214b','#e4a730','#2f9e6e','#7d5ba6','#3d7ea6','#a63d5b'];
+  var AVATAR_COLORS = ['#1c214b','#8f6206','#1f7a53','#7350a0','#2d6c93','#a63d5b'];
   function avatarColor(name) {
     var h = 0;
     for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
@@ -5996,6 +6041,7 @@ var CLUBS = [
     return SUPPORTED_LANGS.indexOf(nav) > -1 ? nav : 'en';
   }
   var currentLang = detectInitialLang();
+  document.documentElement.lang = currentLang;
   var pendingAuthAction = (function() {
     var q = new URLSearchParams(location.search), mode = q.get('mode'), code = q.get('oobCode');
     if (!mode || !code) return null;
@@ -7422,6 +7468,8 @@ var CLUBS = [
       document.getElementById('view-' + v).hidden = v !== view;
     });
     document.body.classList.toggle('court-mode', view === 'court');
+    // the hidden one of live/schedule must not keep a second team search (same ids)
+    document.querySelectorAll('.view[hidden] .myteam-combo').forEach(function(x) { x.remove(); });
     updateShopRail(view);
     // page transition: the new page slides in softly
     var entering = document.getElementById('view-' + view);
@@ -8603,7 +8651,7 @@ var CLUBS = [
     var field = function(id, key, input) { return '<div class="form-group"><label for="' + id + '">' + esc(uiText(key)) + '</label>' + input + '</div>'; };
     return '<section class="landing-section cp-section' + (standalone ? ' cp-standalone' : '') + '" aria-labelledby="cpTitle"><div class="container">' +
       (standalone ? '<button class="back-btn" data-route="">' + esc(uiText('news.back')) + '</button>' : '') +
-      '<div class="cp-masthead"><h2 id="cpTitle">' + esc(uiText('news.masthead')) + '</h2>' +
+      '<div class="cp-masthead"><' + (standalone ? 'h1' : 'h2') + ' id="cpTitle">' + esc(uiText('news.masthead')) + '</' + (standalone ? 'h1' : 'h2') + '>' +
         '<span class="cp-mast-sub">' + esc(uiFormat(items.length === 1 ? 'news.editionOne' : 'news.edition', { year: new Date().getFullYear(), n: items.length })) + '</span></div>' +
       (items.length
         ? '<div class="cp-book" tabindex="0" role="region" aria-roledescription="carousel" aria-label="' + esc(uiText('news.masthead')) + '">' +
@@ -8747,6 +8795,7 @@ var CLUBS = [
     var items = newsItems(), i = id ? items.findIndex(function(n) { return n.id === id; }) : 0;
     newsPage = i < 0 ? 0 : i;
     var el = document.getElementById('newsContent');
+    document.querySelectorAll('#view-landing .cp-section').forEach(function(x) { x.remove(); });
     el.innerHTML = newsSectionHtml(true) || '<div class="container"><p class="empty-note">' + esc(uiText('news.empty')) + '</p></div>';
     setView('news');
     wireNews(el);
@@ -10142,6 +10191,7 @@ var CLUBS = [
     sel.value = currentLang;
     sel.addEventListener('change', function() {
       currentLang = sel.value;
+      document.documentElement.lang = currentLang;
       try { localStorage.setItem('loc_lang', currentLang); } catch (e) {}
       instrumentUIText(document);
       refreshChromeLanguage();
@@ -10985,18 +11035,18 @@ var CLUBS = [
     var rows = rankingRows(rankingYear, rankingGender, rankingType);
     var controls =
       '<div class="ranking-controls"><div class="tabs">' +
-        '<button class="tab' + (rankingGender === 'men' ? ' active' : '') + '" data-ranking-gender="men">Men’s</button>' +
-        '<button class="tab' + (rankingGender === 'women' ? ' active' : '') + '" data-ranking-gender="women">Women’s</button>' +
+        '<button class="tab' + (rankingGender === 'men' ? ' active' : '') + '" data-ranking-gender="men">' + esc(uiText('division.men')) + '</button>' +
+        '<button class="tab' + (rankingGender === 'women' ? ' active' : '') + '" data-ranking-gender="women">' + esc(uiText('division.women')) + '</button>' +
       '</div>' +
       '<div class="tabs">' +
-        '<button class="tab' + (rankingType === 'players' ? ' active' : '') + '" data-ranking-type="players">Players</button>' +
-        '<button class="tab' + (rankingType === 'clubs' ? ' active' : '') + '" data-ranking-type="clubs">Clubs</button>' +
-        '<select id="rankingYearSelect" class="year-filter">' +
+        '<button class="tab' + (rankingType === 'players' ? ' active' : '') + '" data-ranking-type="players">' + esc(uiText('search.players')) + '</button>' +
+        '<button class="tab' + (rankingType === 'clubs' ? ' active' : '') + '" data-ranking-type="clubs">' + esc(uiText('search.clubs')) + '</button>' +
+        '<select id="rankingYearSelect" class="year-filter" aria-label="' + (currentLang === 'de' ? 'Saison' : 'Season') + '">' +
           years.map(function(y) { return '<option value="' + y + '"' + (y === rankingYear ? ' selected' : '') + '>' + y + '</option>'; }).join('') +
         '</select>' +
       '</div>';
 
-    var searchPlaceholder = rankingType === 'players' ? 'Search player or club…' : 'Search club…';
+    var searchPlaceholder = esc((rankingType === 'players' ? uiText('search.players') + ' / ' : '') + uiText('search.clubs') + ' …');
     el.innerHTML = controls +
       '<input type="search" id="rankingSearchInput" class="ranking-search" autocomplete="off" aria-label="' + searchPlaceholder + '" placeholder="' + searchPlaceholder + '" value="' + esc(rankingSearch) + '"></div>' +
       '<div class="cmp-open-row">' +
@@ -13306,6 +13356,7 @@ var CLUBS = [
       if (!bracket.stages || !bracket.stages.length) {
         el2.classList.add('btn-disabled');
         el2.removeAttribute('href');
+        el2.setAttribute('role', 'link');
         el2.setAttribute('aria-disabled', 'true');
         el2.title = 'Not set up yet';
       }
@@ -19699,12 +19750,12 @@ var CLUBS = [
       '<div class="register-head"><span class="eyebrow mono">' + esc(t.name) + ' · ' + t.dateLabel + ' · ' + esc(divisionLabel(competition)) + '</span><h1>' + uiEdit('register.heading') + '</h1></div>' +
       '<form id="regForm">' +
         '<div class="form-row">' +
-          '<div class="form-group"><label>' + uiEdit('register.firstNameLabel') + '</label><input id="rFirstName" required></div>' +
-          '<div class="form-group"><label>' + uiEdit('register.lastNameLabel') + '</label><input id="rLastName" required></div>' +
+          '<div class="form-group"><label>' + uiEdit('register.firstNameLabel') + '</label><input id="rFirstName" autocomplete="given-name" required></div>' +
+          '<div class="form-group"><label>' + uiEdit('register.lastNameLabel') + '</label><input id="rLastName" autocomplete="family-name" required></div>' +
         '</div>' +
         '<div class="form-row">' +
-          '<div class="form-group"><label>' + uiEdit('register.emailLabel') + '</label><input type="email" id="rEmail" required></div>' +
-          '<div class="form-group"><label>' + uiEdit('register.phoneLabel') + '</label><input type="tel" id="rPhone" required></div>' +
+          '<div class="form-group"><label>' + uiEdit('register.emailLabel') + '</label><input type="email" id="rEmail" autocomplete="email" spellcheck="false" required></div>' +
+          '<div class="form-group"><label>' + uiEdit('register.phoneLabel') + '</label><input type="tel" id="rPhone" autocomplete="tel" required></div>' +
         '</div>' +
         '<div class="form-group combo-group">' +
           '<label>' + uiEdit('register.partnerLabel') + '</label>' +
@@ -19749,7 +19800,7 @@ var CLUBS = [
         '<a class="rules-link" href="#/rules" target="_blank" rel="noopener">' + esc(uiText('register.rulesLink')) + ' ↗</a>' +
         (EVENT_TERMS[t.id] ? '<label class="checkbox-row"><input type="checkbox" id="rTerms" required><span>' + uiEdit('register.termsLabel') + '</span></label>' + termsLinkHtml(t) : '') +
         '<button type="submit" class="btn btn-cyan btn-block">' + uiText('register.submitBtn') + '</button>' +
-        '<p id="regError" class="form-error"></p>' +
+        '<p id="regError" class="form-error" role="alert"></p>' +
       '</form>' +
       '<div id="pendingConfirm" class="confirmation" hidden></div>' +
       '<div id="paymentStep" hidden>' +
@@ -20034,12 +20085,12 @@ var CLUBS = [
   // Privacy policy: German for German visitors, English for everyone else.
   // Legal text, so it lives here and not in the on-page editor.
   var PRIVACY_TEXT = {
-    de: {"title": "Datenschutzerklärung", "updated": "Stand: 16. Dezember 2026", "sections": [["Verantwortlicher", "Bolao GmbH, Wickenburggasse 34, 8010 Graz, Österreich. FN 467717 w. E-Mail: office@bolao-sports.com, Telefon: +43 660 6577498. Diese Erklärung gilt für die Website footvolleyleagueofchampions.com."], ["Besuch der Website", "Beim Aufruf werden technisch notwendige Daten übertragen, etwa IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browsertyp. Die Website liegt bei GitHub (GitHub, Inc., USA). Inhalte, Programmbibliotheken und Bilder werden von Google-Servern geladen (Firebase, gstatic.com). Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren, funktionierenden Website (Art. 6 Abs. 1 lit. f DSGVO).", "Wir verwenden keine Werbe-Cookies. Cookies für die Besucherstatistik setzen wir nur mit deiner Einwilligung (siehe „Besucherstatistik mit Google Analytics“). Schriften sind auf unserer eigenen Website gespeichert und werden nicht von Google Fonts geladen."], ["Speicherung auf deinem Gerät", "Im Speicher deines Browsers legen wir ohne Einwilligung nur ab, was für die Funktionen nötig ist: Login-Sitzung, gewählte Sprache, Ansichtseinstellungen, deine Cookie-Auswahl und die Information, für welches Turnier du dich angemeldet hast. Du kannst diese Daten jederzeit in den Browser-Einstellungen löschen (§ 165 Abs. 3 TKG 2021)."], ["Besucherstatistik mit Google Analytics", "Wenn du im Cookie-Hinweis zustimmst, nutzen wir Google Analytics (Google Ireland Limited, Irland), um zu verstehen, wie oft und wie die Website genutzt wird. Dabei wird ein Cookie mit einer zufälligen Kennung (loc_stats, bis zu 12 Monate) gesetzt. Verarbeitet werden besuchte Seiten, Zeitpunkt und Dauer, ungefährer Standort, Gerät, Browser, Sprache und die Website, von der du kommst. Die IP-Adresse wird laut Google nicht gespeichert. Name, E-Mail-Adresse, Nachrichten und die Profile, die du ansiehst, übermitteln wir nicht. Werbefunktionen sind ausgeschaltet.", "Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 Abs. 3 TKG 2021). Ohne Zustimmung werden keine Daten an Google Analytics gesendet. Du kannst deine Wahl jederzeit unten auf der Seite unter „Cookies“ ändern. Das Cookie wird dann gelöscht."], ["Spielerkonto und Profil", "Ein Konto ist ab 16 Jahren möglich, für Jüngere nur mit Zustimmung der Eltern. Für ein Konto verarbeiten wir Name, E-Mail-Adresse, Telefonnummer und Passwort. Das Passwort wird von Google Firebase verwaltet und ist für uns nicht lesbar. Freiwillig sind Geburtsdatum, Größe, Geburtsort, Vereine, die Angabe, ob du in Europa lebst, Fotos und Video. Für die Anmeldung zu einem Turnier ist der Heimverein nötig.", "Öffentlich sichtbar sind Name, Alter, Größe, Geburtsort, Vereine, die Angabe, ob du in Europa lebst, Fotos, Video und sportliche Statistiken, soweit angegeben. Zur Berechnung des Alters sind Geburtsmonat und Geburtsjahr technisch abrufbar. Nicht öffentlich sind E-Mail-Adresse, Telefonnummer und das genaue Geburtsdatum.", "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO), bei freiwilligen Angaben deine Einwilligung (lit. a). Du kannst sie jederzeit für die Zukunft widerrufen."], ["Anmeldung zu Turnieren", "Wir verarbeiten Name, E-Mail-Adresse, Telefonnummer, Name des Partners, Verein, Division, Trikotdaten (Schnitt, Größe, Aufdruck), gewählte Anmeldeoption, Zahlungsstatus, Zeitpunkt und die Zustimmung zu den Regeln. Wer eine Rechnung für ein Unternehmen möchte, gibt Firmenname und UID-Nummer an. Die Daten werden in Google Sheets gespeichert. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).", "Öffentlich sichtbar sind die Namen des Teams, der Verein, die Division und der Status der Anmeldung.", "Wenn du einen Partner anmeldest, gib seine Daten nur mit seinem Wissen an und weise ihn auf diese Erklärung hin. Die Daten des Partners erhalten wir von der anmeldenden Person."], ["Zahlung", "Bei Online-Zahlung wirst du zu Stripe weitergeleitet (Stripe Payments Europe, Ltd., Irland). Kartendaten gibst du direkt bei Stripe ein, wir erhalten sie nicht. Bei einigen Turnieren zahlst du direkt an den örtlichen Veranstalter, zum Beispiel per PayPal oder Revolut. Dann gelten zusätzlich die Datenschutzbestimmungen dieser Anbieter. Der örtliche Veranstalter (bei Stockholm 100: Sebastian Sanchez) nutzt die Teamliste und, soweit nötig, die gewählte Anmeldeoption, um Zahlungen zuzuordnen und das Turnier durchzuführen."], ["Ergebnisse, Ranglisten, Fotos und Berichte", "Wir veröffentlichen Teams, Ergebnisse, Spielpläne, Ranglisten und Berichte mit Namen und Verein, auch von Personen ohne Konto. Die Daten stammen aus Anmeldungen und Turnierergebnissen. Rechtsgrundlage ist unser berechtigtes Interesse, über die Sportserie zu berichten (Art. 6 Abs. 1 lit. f DSGVO). Du kannst aus Gründen deiner besonderen Situation widersprechen. Bei unseren Turnieren wird fotografiert und gefilmt. Aufnahmen veröffentlichen wir auf der Website und in sozialen Medien, um über die Turniere zu berichten. Die Teilnehmenden informieren wir darüber vor dem Turnier. Wenn du auf einer Aufnahme nicht gezeigt werden möchtest, schreib uns."], ["Partnersuche und Nachrichten", "Einträge in der Partnersuche sehen alle eingeloggten Nutzer. Nachrichten sind für die beiden Beteiligten gedacht. Administratoren können sie technisch einsehen und tun das nur, wenn es nötig ist, etwa bei Missbrauch oder technischen Problemen. Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b und f DSGVO."], ["Fehlermeldungen", "Über „Report a bug“ erhalten wir deinen Text, die betroffene Seite, Geräteangaben, technische Fehler und, falls beigefügt, ein Bildschirmfoto. Bist du eingeloggt, kommen Name und E-Mail-Adresse dazu. Die Meldung wird auch per E-Mail an uns geschickt. Rechtsgrundlage ist unser Interesse an der Fehlerbehebung (Art. 6 Abs. 1 lit. f DSGVO)."], ["Karten, Links und Zusatzfunktionen", "Der Veranstaltungsort kann auf Google Maps verlinkt sein. Erst wenn du den Link anklickst, öffnet sich Google Maps und deine IP-Adresse wird an Google übertragen. Dort gelten die Bestimmungen von Google.", "Für das Erstellen mancher Bilder zum Teilen wird eine Programmbibliothek von Cloudflare (cdnjs) geladen; dabei wird deine IP-Adresse übertragen. Zur Organisation nutzen wir bei Turnieren auch WhatsApp-Gruppen (WhatsApp Ireland Limited). Andere Mitglieder der Gruppe sehen dort deine Telefonnummer und deinen Profilnamen. Für verlinkte Seiten wie Instagram, bolao.shop oder bolao.tv gelten deren eigene Bestimmungen.", "Push-Nachrichten erhältst du nur, wenn du sie in deinem Browser erlaubst. Dafür speichern wir eine Gerätekennung bei Google Firebase. Du kannst die Erlaubnis jederzeit zurückziehen."], ["Empfänger und Übermittlung in Drittländer", "Wir setzen Google (Firebase, Google Sheets, Apps Script und, mit deiner Einwilligung, Google Analytics), GitHub und Stripe ein. Dabei können Daten in die USA gelangen. Grundlage sind der Angemessenheitsbeschluss zum EU-US Data Privacy Framework, soweit der Anbieter zertifiziert ist, sonst Standardvertragsklauseln der EU-Kommission."], ["Speicherdauer", "Kontodaten und Nachrichten im Postfach speichern wir, solange dein Konto besteht. Du kannst jederzeit verlangen, dass wir sie löschen. Kontakt- und Trikotdaten aus Anmeldungen (E-Mail-Adresse, Telefonnummer, Trikotgröße und -aufdruck) löschen wir spätestens drei Jahre nach dem Turnier, Fehlermeldungen spätestens nach einem Jahr. Rechnungen und Zahlungsbelege bewahren wir wegen gesetzlicher Pflichten sieben Jahre auf (§ 132 BAO). Namen, Vereine, Turnierteilnahmen, Ergebnisse, Ranglisten und Statistiken bleiben dauerhaft als sportliches Archiv bestehen, solange kein berechtigter Widerspruch vorliegt."], ["Minderjährige", "Wer unter 16 Jahre alt ist, darf ein Konto nur mit Zustimmung der Eltern anlegen. Eltern können sich jederzeit an office@bolao-sports.com wenden."], ["Deine Rechte", "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Einwilligungen kannst du jederzeit widerrufen. Schreib dafür an office@bolao-sports.com, auch wenn du dein Konto löschen möchtest.", "Du kannst dich bei der Österreichischen Datenschutzbehörde beschweren: Barichgasse 40–42, 1030 Wien, dsb.gv.at. Es findet keine automatisierte Entscheidung und kein Profiling im Sinne von Art. 22 DSGVO statt."]]},
-    en: {"title": "Privacy Policy", "updated": "Last updated: 16 December 2026", "sections": [["Controller", "Bolao GmbH, Wickenburggasse 34, 8010 Graz, Austria. Company register no. FN 467717 w. Email: office@bolao-sports.com, phone: +43 660 6577498. This policy applies to the website footvolleyleagueofchampions.com."], ["Visiting the website", "When you open the website, technically necessary data is transmitted, such as your IP address, the time, the address you open and your browser type. The website is hosted by GitHub (GitHub, Inc., USA). Content, program libraries and images are loaded from Google servers (Firebase, gstatic.com). The legal basis is our legitimate interest in a secure, working website (Art. 6(1)(f) GDPR).", "We do not use advertising cookies. We only set cookies for visitor statistics with your consent (see “Visitor statistics with Google Analytics”). Fonts are stored on our own website and are not loaded from Google Fonts."], ["Storage on your device", "Without your consent we only store what the website's functions need in your browser: your login session, chosen language, display settings, your cookie choice and which tournament you have registered for. You can delete this data at any time in your browser settings (Section 165(3) Austrian Telecommunications Act 2021)."], ["Visitor statistics with Google Analytics", "If you accept in the cookie notice, we use Google Analytics (Google Ireland Limited, Ireland) to understand how often and how the website is used. This sets a cookie with a random identifier (loc_stats, for up to 12 months). We process pages visited, time and duration, approximate location, device, browser, language and the website you came from. According to Google, the IP address is not stored. We do not transmit your name, email address, messages or the profiles you view. Advertising features are switched off.", "The legal basis is your consent (Art. 6(1)(a) GDPR, Section 165(3) Austrian Telecommunications Act 2021). Without your consent, no data is sent to Google Analytics. You can change your choice at any time under “Cookies” at the bottom of the page. The cookie is then deleted."], ["Player account and profile", "You can have an account from the age of 16; anyone younger needs their parents' consent. For an account we process your name, email address, phone number and password. The password is managed by Google Firebase and we cannot read it. Date of birth, height, birthplace, clubs, whether you live in Europe, photos and video are voluntary. A home club is required to register for a tournament.", "Publicly visible are your name, age, height, birthplace, clubs, whether you live in Europe, photos, video and sports statistics, where provided. Your month and year of birth are technically accessible because they are used to calculate your age. Your email address, phone number and exact date of birth are not public.", "The legal basis is performance of the user contract (Art. 6(1)(b) GDPR) and, for voluntary information, your consent (Art. 6(1)(a)). You can withdraw it at any time for the future."], ["Tournament registration", "We process your name, email address, phone number, partner's name, club, division, jersey details (fit, size, print), chosen registration option, payment status, time and acceptance of the rules. If you need a business invoice, you also provide a company name and VAT number. The data is stored in Google Sheets. The legal basis is performance of a contract (Art. 6(1)(b) GDPR).", "The team's names, club, division and registration status are publicly visible.", "If you register a partner, only enter their data with their knowledge and point them to this policy. We receive the partner's data from the person who registers."], ["Payment", "For online payment you are redirected to Stripe (Stripe Payments Europe, Ltd., Ireland). You enter card details directly with Stripe and we do not receive them. For some tournaments you pay the local organizer directly, for example by PayPal or Revolut. The privacy terms of those providers then also apply. The local organizer (Sebastian Sanchez for Stockholm 100) uses the team list and, where needed, the chosen registration option to match payments and run the tournament."], ["Results, rankings, photos and reports", "We publish teams, results, schedules, rankings and reports with names and clubs, including those of people without an account. The data comes from registrations and tournament results. The legal basis is our legitimate interest in reporting on the sports series (Art. 6(1)(f) GDPR). You can object on grounds relating to your particular situation. Photos and videos are taken at our tournaments. We publish them on the website and on social media to report on the tournaments. We inform participants of this before the tournament. If you do not want to be shown in a photo or video, write to us."], ["Partner search and messages", "Partner search entries are visible to all logged-in users. Messages are intended for the two people involved. Administrators can technically access them and do so only where necessary, for example in cases of abuse or technical problems. The legal bases are Art. 6(1)(b) and (f) GDPR."], ["Bug reports", "“Report a bug” sends us your text, the page concerned, device details, technical errors and, if attached, a screenshot. If you are logged in, your name and email address are included. The report is also sent to us by email. The legal basis is our interest in fixing errors (Art. 6(1)(f) GDPR)."], ["Maps, links and additional functions", "The venue may be linked to Google Maps. Google Maps only opens, and your IP address is only transmitted to Google, when you click the link. Google's own terms apply there.", "To create some share images, a program library is loaded from Cloudflare (cdnjs), which transmits your IP address. We also use WhatsApp groups (WhatsApp Ireland Limited) to organize tournaments. Other group members can see your phone number and profile name there. Linked websites such as Instagram, bolao.shop or bolao.tv have their own privacy terms.", "You only receive push messages if you allow them in your browser. For this we store a device identifier with Google Firebase. You can withdraw permission at any time."], ["Recipients and transfers to third countries", "We use Google (Firebase, Google Sheets, Apps Script and, with your consent, Google Analytics), GitHub and Stripe. Data may be transferred to the USA. The basis is the adequacy decision on the EU-US Data Privacy Framework where the provider is certified, otherwise the European Commission's standard contractual clauses."], ["Storage period", "We keep account data and inbox messages for as long as your account exists. You can ask us to delete them at any time. We delete contact and jersey details from registrations (email address, phone number, jersey size and print) no later than three years after the tournament, and bug reports after one year at the latest. We keep invoices and payment records for seven years due to legal obligations (Section 132 Austrian Federal Fiscal Code). Names, clubs, tournament participation, results, rankings and statistics remain permanently as a sports archive unless there is a justified objection."], ["Minors", "Anyone under 16 may only create an account with their parents' consent. Parents can contact office@bolao-sports.com at any time."], ["Your rights", "You have the right to access, rectification, erasure, restriction, data portability and objection. You can withdraw consent at any time. Write to office@bolao-sports.com, also if you want your account deleted.", "You can lodge a complaint with the Austrian Data Protection Authority: Barichgasse 40–42, 1030 Vienna, dsb.gv.at. There is no automated decision-making or profiling within the meaning of Art. 22 GDPR."]]}
+    de: {"title": "Datenschutzerklärung", "updated": "Stand: 16. Dezember 2026", "sections": [["Verantwortlicher", "Bolao GmbH, Wickenburggasse 34, 8010 Graz, Österreich. FN 467717 w. E-Mail: office@bolao-sports.com, Telefon: +43 660 6577498. Diese Erklärung gilt für die Website footvolleyleagueofchampions.com."], ["Besuch der Website", "Beim Aufruf werden technisch notwendige Daten übertragen, etwa IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browsertyp. Die Website liegt bei GitHub (GitHub, Inc., USA). Inhalte, Programmbibliotheken und Bilder werden von Google-Servern geladen (Firebase, gstatic.com). Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren, funktionierenden Website (Art. 6 Abs. 1 lit. f DSGVO).", "Wir verwenden keine Werbe-Cookies. Cookies für die Besucherstatistik setzen wir nur mit deiner Einwilligung (siehe „Besucherstatistik mit Google Analytics“). Schriften sind auf unserer eigenen Website gespeichert und werden nicht von Google Fonts geladen."], ["Speicherung auf deinem Gerät", "Im Speicher deines Browsers legen wir ohne Einwilligung nur ab, was für die Funktionen nötig ist: Login-Sitzung, gewählte Sprache, Ansichtseinstellungen, deine Cookie-Auswahl und die Information, für welches Turnier du dich angemeldet hast. Du kannst diese Daten jederzeit in den Browser-Einstellungen löschen (§ 165 Abs. 3 TKG 2021)."], ["Besucherstatistik mit Google Analytics", "Wenn du im Cookie-Hinweis zustimmst, nutzen wir Google Analytics (Google Ireland Limited, Irland), um zu verstehen, wie oft und wie die Website genutzt wird. Dabei wird ein Cookie mit einer zufälligen Kennung (loc_stats, bis zu 12 Monate) gesetzt. Verarbeitet werden besuchte Seiten, Zeitpunkt und Dauer, ungefährer Standort, Gerät, Browser, Sprache und die Website, von der du kommst. Die IP-Adresse wird laut Google nicht gespeichert. Name, E-Mail-Adresse, Nachrichten und die Profile, die du ansiehst, übermitteln wir nicht. Werbefunktionen sind ausgeschaltet.", "Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 165 Abs. 3 TKG 2021). Ohne Zustimmung werden keine Daten an Google Analytics gesendet. Du kannst deine Wahl jederzeit unten auf der Seite unter „Cookies“ ändern. Das Cookie wird dann gelöscht."], ["Spielerkonto und Profil", "Ein Konto ist ab 16 Jahren möglich, für Jüngere nur mit Zustimmung der Eltern. Für ein Konto verarbeiten wir Name, E-Mail-Adresse, Telefonnummer und Passwort. Das Passwort wird von Google Firebase verwaltet und ist für uns nicht lesbar. Freiwillig sind Geburtsdatum, Größe, Geburtsort, Vereine, die Angabe, ob du in Europa lebst, Fotos und Video. Für die Anmeldung zu einem Turnier ist der Heimverein nötig.", "Öffentlich sichtbar sind Name, Alter, Größe, Geburtsort, Vereine, die Angabe, ob du in Europa lebst, Fotos, Video und sportliche Statistiken, soweit angegeben. Zur Berechnung des Alters sind Geburtsmonat und Geburtsjahr technisch abrufbar. Nicht öffentlich sind E-Mail-Adresse, Telefonnummer und das genaue Geburtsdatum.", "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO), bei freiwilligen Angaben deine Einwilligung (lit. a). Du kannst sie jederzeit für die Zukunft widerrufen."], ["Anmeldung zu Turnieren", "Wir verarbeiten Name, E-Mail-Adresse, Telefonnummer, Name des Partners, Verein, Division, Trikotdaten (Schnitt, Größe, Aufdruck), gewählte Anmeldeoption, Zahlungsstatus, Zeitpunkt und die Zustimmung zu den Regeln. Wer eine Rechnung für ein Unternehmen möchte, gibt Firmenname und UID-Nummer an. Die Daten werden in Google Sheets gespeichert. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).", "Öffentlich sichtbar sind die Namen des Teams, der Verein, die Division und der Status der Anmeldung.", "Wenn du einen Partner anmeldest, gib seine Daten nur mit seinem Wissen an und weise ihn auf diese Erklärung hin. Die Daten des Partners erhalten wir von der anmeldenden Person."], ["Zahlung", "Bei Online-Zahlung wirst du zu Stripe weitergeleitet (Stripe Payments Europe, Ltd., Irland). Kartendaten gibst du direkt bei Stripe ein, wir erhalten sie nicht. Bei einigen Turnieren zahlst du direkt an den örtlichen Veranstalter, zum Beispiel per PayPal oder Revolut. Dann gelten zusätzlich die Datenschutzbestimmungen dieser Anbieter. Der örtliche Veranstalter (bei Stockholm 100: CASA FTV SWEDEN, Ansprechpartner Sebastian Sanchez) nutzt die Teamliste und, soweit nötig, die gewählte Anmeldeoption, um Zahlungen zuzuordnen und das Turnier durchzuführen."], ["Ergebnisse, Ranglisten, Fotos und Berichte", "Wir veröffentlichen Teams, Ergebnisse, Spielpläne, Ranglisten und Berichte mit Namen und Verein, auch von Personen ohne Konto. Die Daten stammen aus Anmeldungen und Turnierergebnissen. Rechtsgrundlage ist unser berechtigtes Interesse, über die Sportserie zu berichten (Art. 6 Abs. 1 lit. f DSGVO). Du kannst aus Gründen deiner besonderen Situation widersprechen. Bei unseren Turnieren wird fotografiert und gefilmt. Aufnahmen veröffentlichen wir auf der Website und in sozialen Medien, um über die Turniere zu berichten. Die Teilnehmenden informieren wir darüber vor dem Turnier. Wenn du auf einer Aufnahme nicht gezeigt werden möchtest, schreib uns."], ["Partnersuche und Nachrichten", "Einträge in der Partnersuche sehen alle eingeloggten Nutzer. Nachrichten sind für die beiden Beteiligten gedacht. Administratoren können sie technisch einsehen und tun das nur, wenn es nötig ist, etwa bei Missbrauch oder technischen Problemen. Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b und f DSGVO."], ["Fehlermeldungen", "Über „Report a bug“ erhalten wir deinen Text, die betroffene Seite, Geräteangaben, technische Fehler und, falls beigefügt, ein Bildschirmfoto. Bist du eingeloggt, kommen Name und E-Mail-Adresse dazu. Die Meldung wird auch per E-Mail an uns geschickt. Rechtsgrundlage ist unser Interesse an der Fehlerbehebung (Art. 6 Abs. 1 lit. f DSGVO)."], ["Karten, Links und Zusatzfunktionen", "Der Veranstaltungsort kann auf Google Maps verlinkt sein. Erst wenn du den Link anklickst, öffnet sich Google Maps und deine IP-Adresse wird an Google übertragen. Dort gelten die Bestimmungen von Google.", "Für das Erstellen mancher Bilder zum Teilen wird eine Programmbibliothek von Cloudflare (cdnjs) geladen; dabei wird deine IP-Adresse übertragen. Zur Organisation nutzen wir bei Turnieren auch WhatsApp-Gruppen (WhatsApp Ireland Limited). Andere Mitglieder der Gruppe sehen dort deine Telefonnummer und deinen Profilnamen. Für verlinkte Seiten wie Instagram, bolao.shop oder bolao.tv gelten deren eigene Bestimmungen.", "Push-Nachrichten erhältst du nur, wenn du sie in deinem Browser erlaubst. Dafür speichern wir eine Gerätekennung bei Google Firebase. Du kannst die Erlaubnis jederzeit zurückziehen."], ["Empfänger und Übermittlung in Drittländer", "Wir setzen Google (Firebase, Google Sheets, Apps Script und, mit deiner Einwilligung, Google Analytics), GitHub und Stripe ein. Dabei können Daten in die USA gelangen. Grundlage sind der Angemessenheitsbeschluss zum EU-US Data Privacy Framework, soweit der Anbieter zertifiziert ist, sonst Standardvertragsklauseln der EU-Kommission."], ["Speicherdauer", "Kontodaten und Nachrichten im Postfach speichern wir, solange dein Konto besteht. Du kannst jederzeit verlangen, dass wir sie löschen. Kontakt- und Trikotdaten aus Anmeldungen (E-Mail-Adresse, Telefonnummer, Trikotgröße und -aufdruck) löschen wir spätestens drei Jahre nach dem Turnier, Fehlermeldungen spätestens nach einem Jahr. Rechnungen und Zahlungsbelege bewahren wir wegen gesetzlicher Pflichten sieben Jahre auf (§ 132 BAO). Namen, Vereine, Turnierteilnahmen, Ergebnisse, Ranglisten und Statistiken bleiben dauerhaft als sportliches Archiv bestehen, solange kein berechtigter Widerspruch vorliegt."], ["Minderjährige", "Wer unter 16 Jahre alt ist, darf ein Konto nur mit Zustimmung der Eltern anlegen. Eltern können sich jederzeit an office@bolao-sports.com wenden."], ["Deine Rechte", "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Einwilligungen kannst du jederzeit widerrufen. Schreib dafür an office@bolao-sports.com, auch wenn du dein Konto löschen möchtest.", "Du kannst dich bei der Österreichischen Datenschutzbehörde beschweren: Barichgasse 40–42, 1030 Wien, dsb.gv.at. Es findet keine automatisierte Entscheidung und kein Profiling im Sinne von Art. 22 DSGVO statt."]]},
+    en: {"title": "Privacy Policy", "updated": "Last updated: 16 December 2026", "sections": [["Controller", "Bolao GmbH, Wickenburggasse 34, 8010 Graz, Austria. Company register no. FN 467717 w. Email: office@bolao-sports.com, phone: +43 660 6577498. This policy applies to the website footvolleyleagueofchampions.com."], ["Visiting the website", "When you open the website, technically necessary data is transmitted, such as your IP address, the time, the address you open and your browser type. The website is hosted by GitHub (GitHub, Inc., USA). Content, program libraries and images are loaded from Google servers (Firebase, gstatic.com). The legal basis is our legitimate interest in a secure, working website (Art. 6(1)(f) GDPR).", "We do not use advertising cookies. We only set cookies for visitor statistics with your consent (see “Visitor statistics with Google Analytics”). Fonts are stored on our own website and are not loaded from Google Fonts."], ["Storage on your device", "Without your consent we only store what the website's functions need in your browser: your login session, chosen language, display settings, your cookie choice and which tournament you have registered for. You can delete this data at any time in your browser settings (Section 165(3) Austrian Telecommunications Act 2021)."], ["Visitor statistics with Google Analytics", "If you accept in the cookie notice, we use Google Analytics (Google Ireland Limited, Ireland) to understand how often and how the website is used. This sets a cookie with a random identifier (loc_stats, for up to 12 months). We process pages visited, time and duration, approximate location, device, browser, language and the website you came from. According to Google, the IP address is not stored. We do not transmit your name, email address, messages or the profiles you view. Advertising features are switched off.", "The legal basis is your consent (Art. 6(1)(a) GDPR, Section 165(3) Austrian Telecommunications Act 2021). Without your consent, no data is sent to Google Analytics. You can change your choice at any time under “Cookies” at the bottom of the page. The cookie is then deleted."], ["Player account and profile", "You can have an account from the age of 16; anyone younger needs their parents' consent. For an account we process your name, email address, phone number and password. The password is managed by Google Firebase and we cannot read it. Date of birth, height, birthplace, clubs, whether you live in Europe, photos and video are voluntary. A home club is required to register for a tournament.", "Publicly visible are your name, age, height, birthplace, clubs, whether you live in Europe, photos, video and sports statistics, where provided. Your month and year of birth are technically accessible because they are used to calculate your age. Your email address, phone number and exact date of birth are not public.", "The legal basis is performance of the user contract (Art. 6(1)(b) GDPR) and, for voluntary information, your consent (Art. 6(1)(a)). You can withdraw it at any time for the future."], ["Tournament registration", "We process your name, email address, phone number, partner's name, club, division, jersey details (fit, size, print), chosen registration option, payment status, time and acceptance of the rules. If you need a business invoice, you also provide a company name and VAT number. The data is stored in Google Sheets. The legal basis is performance of a contract (Art. 6(1)(b) GDPR).", "The team's names, club, division and registration status are publicly visible.", "If you register a partner, only enter their data with their knowledge and point them to this policy. We receive the partner's data from the person who registers."], ["Payment", "For online payment you are redirected to Stripe (Stripe Payments Europe, Ltd., Ireland). You enter card details directly with Stripe and we do not receive them. For some tournaments you pay the local organizer directly, for example by PayPal or Revolut. The privacy terms of those providers then also apply. The local organizer (for Stockholm 100: CASA FTV SWEDEN, contact person Sebastian Sanchez) uses the team list and, where needed, the chosen registration option to match payments and run the tournament."], ["Results, rankings, photos and reports", "We publish teams, results, schedules, rankings and reports with names and clubs, including those of people without an account. The data comes from registrations and tournament results. The legal basis is our legitimate interest in reporting on the sports series (Art. 6(1)(f) GDPR). You can object on grounds relating to your particular situation. Photos and videos are taken at our tournaments. We publish them on the website and on social media to report on the tournaments. We inform participants of this before the tournament. If you do not want to be shown in a photo or video, write to us."], ["Partner search and messages", "Partner search entries are visible to all logged-in users. Messages are intended for the two people involved. Administrators can technically access them and do so only where necessary, for example in cases of abuse or technical problems. The legal bases are Art. 6(1)(b) and (f) GDPR."], ["Bug reports", "“Report a bug” sends us your text, the page concerned, device details, technical errors and, if attached, a screenshot. If you are logged in, your name and email address are included. The report is also sent to us by email. The legal basis is our interest in fixing errors (Art. 6(1)(f) GDPR)."], ["Maps, links and additional functions", "The venue may be linked to Google Maps. Google Maps only opens, and your IP address is only transmitted to Google, when you click the link. Google's own terms apply there.", "To create some share images, a program library is loaded from Cloudflare (cdnjs), which transmits your IP address. We also use WhatsApp groups (WhatsApp Ireland Limited) to organize tournaments. Other group members can see your phone number and profile name there. Linked websites such as Instagram, bolao.shop or bolao.tv have their own privacy terms.", "You only receive push messages if you allow them in your browser. For this we store a device identifier with Google Firebase. You can withdraw permission at any time."], ["Recipients and transfers to third countries", "We use Google (Firebase, Google Sheets, Apps Script and, with your consent, Google Analytics), GitHub and Stripe. Data may be transferred to the USA. The basis is the adequacy decision on the EU-US Data Privacy Framework where the provider is certified, otherwise the European Commission's standard contractual clauses."], ["Storage period", "We keep account data and inbox messages for as long as your account exists. You can ask us to delete them at any time. We delete contact and jersey details from registrations (email address, phone number, jersey size and print) no later than three years after the tournament, and bug reports after one year at the latest. We keep invoices and payment records for seven years due to legal obligations (Section 132 Austrian Federal Fiscal Code). Names, clubs, tournament participation, results, rankings and statistics remain permanently as a sports archive unless there is a justified objection."], ["Minors", "Anyone under 16 may only create an account with their parents' consent. Parents can contact office@bolao-sports.com at any time."], ["Your rights", "You have the right to access, rectification, erasure, restriction, data portability and objection. You can withdraw consent at any time. Write to office@bolao-sports.com, also if you want your account deleted.", "You can lodge a complaint with the Austrian Data Protection Authority: Barichgasse 40–42, 1030 Vienna, dsb.gv.at. There is no automated decision-making or profiling within the meaning of Art. 22 GDPR."]]}
   };
   // Participation/cancellation terms per tournament, agreed with its organizer.
   // A tournament without an entry shows no terms and no extra checkbox.
-  var EVENT_TERMS = {"stockholm-100-2027": {"de": {"title": "Teilnahme- und Stornobedingungen", "sections": [["Veranstalter", "Offizieller Veranstalter des Turniers ist Casa Footvolley Sweden. Die Bolao GmbH betreibt diese Website und nimmt die Anmeldung für den Veranstalter entgegen. Das Startgeld wird direkt an den Veranstalter bezahlt."], ["Abmeldung durch das Team", "Bis einschließlich 24. Jänner 2027, 23:59 Uhr (Anmeldeschluss) könnt ihr euch abmelden und bekommt das volle Startgeld zurück.", "Nach dem Anmeldeschluss wird das Startgeld nicht zurückgezahlt. Ihr könnt aber einen Ersatzspieler nennen oder euren Platz an ein anderes Team weitergeben, wenn die Regeln der League of Champions eingehalten werden.", "Zum Abmelden schreibt uns am besten auf Instagram an @footvolleyleagueofchampions, mit den Namen beider Spieler. Ohne Instagram geht es auch per E-Mail an office@bolao-sports.com."], ["Absage oder Verschiebung", "Sagt der Veranstalter das Turnier ab, bekommen alle Teams das volle Startgeld zurück.", "Wird das Turnier verschoben, könnt ihr euren Platz behalten oder das volle Startgeld zurückverlangen."], ["Versicherung und Haftung", "Die Teilnahme erfolgt auf eigenes Risiko. Der Veranstalter schließt keine Versicherung für die Teilnehmer ab. Bitte prüft vorher euren eigenen Versicherungsschutz, zum Beispiel Hausrat-, Unfall- oder Reiseversicherung.", "Gesetzliche Ansprüche, die nicht ausgeschlossen werden dürfen, bleiben davon unberührt."]]}, "en": {"title": "Participation and cancellation terms", "sections": [["Organizer", "Casa Footvolley Sweden is the official organizer of the tournament. Bolao GmbH runs this website and takes registrations on behalf of the organizer. The entry fee is paid directly to the organizer."], ["Cancellation by a team", "You can cancel your registration until and including January 24, 2027, 23:59 (the registration deadline) and receive a full refund of the entry fee.", "After the registration deadline the entry fee is not refunded. You may, however, name a substitute player or pass your place on to another team, as long as the rules of the League of Champions are met.", "To cancel, please message us on Instagram at @footvolleyleagueofchampions with the names of both players. If you do not use Instagram, you can email office@bolao-sports.com instead."], ["Cancellation or postponement of the tournament", "If the organizer cancels the tournament, all teams receive a full refund of the entry fee.", "If the tournament is postponed, you can keep your place or ask for a full refund of the entry fee."], ["Insurance and liability", "You take part at your own risk. The organizer does not take out insurance for participants. Please check your own cover beforehand, for example home, accident or travel insurance.", "Statutory rights that cannot be excluded by law remain unaffected."]]}}};
+  var EVENT_TERMS = {"stockholm-100-2027": {"de": {"title": "Teilnahme- und Stornobedingungen", "sections": [["Veranstalter", "Offizieller Veranstalter des Turniers ist CASA FTV SWEDEN (Casa Footvolley Sweden), Organisationsnummer 802537-8012, Astrakangatan 2, 165 52 Stockholm, Schweden, E-Mail: casaftvsweden@gmail.com. Die Bolao GmbH betreibt diese Website und nimmt die Anmeldung für den Veranstalter entgegen. Das Startgeld wird direkt an den Veranstalter bezahlt."], ["Abmeldung durch das Team", "Bis einschließlich 24. Jänner 2027, 23:59 Uhr (Anmeldeschluss) könnt ihr euch abmelden und bekommt das volle Startgeld zurück.", "Nach dem Anmeldeschluss wird das Startgeld nicht zurückgezahlt. Ihr könnt aber einen Ersatzspieler nennen oder euren Platz an ein anderes Team weitergeben, wenn die Regeln der League of Champions eingehalten werden.", "Zum Abmelden schreibt uns am besten auf Instagram an @footvolleyleagueofchampions, mit den Namen beider Spieler. Ohne Instagram geht es auch per E-Mail an office@bolao-sports.com."], ["Absage oder Verschiebung", "Sagt der Veranstalter das Turnier ab, bekommen alle Teams das volle Startgeld zurück.", "Wird das Turnier verschoben, könnt ihr euren Platz behalten oder das volle Startgeld zurückverlangen."], ["Versicherung und Haftung", "Die Teilnahme erfolgt auf eigenes Risiko. Der Veranstalter schließt keine Versicherung für die Teilnehmer ab. Bitte prüft vorher euren eigenen Versicherungsschutz, zum Beispiel Hausrat-, Unfall- oder Reiseversicherung.", "Gesetzliche Ansprüche, die nicht ausgeschlossen werden dürfen, bleiben davon unberührt."]]}, "en": {"title": "Participation and cancellation terms", "sections": [["Organizer", "The official organizer of the tournament is CASA FTV SWEDEN (Casa Footvolley Sweden), organization number 802537-8012, Astrakangatan 2, 165 52 Stockholm, Sweden, email: casaftvsweden@gmail.com. Bolao GmbH runs this website and takes registrations on behalf of the organizer. The entry fee is paid directly to the organizer."], ["Cancellation by a team", "You can cancel your registration until and including January 24, 2027, 23:59 (the registration deadline) and receive a full refund of the entry fee.", "After the registration deadline the entry fee is not refunded. You may, however, name a substitute player or pass your place on to another team, as long as the rules of the League of Champions are met.", "To cancel, please message us on Instagram at @footvolleyleagueofchampions with the names of both players. If you do not use Instagram, you can email office@bolao-sports.com instead."], ["Cancellation or postponement of the tournament", "If the organizer cancels the tournament, all teams receive a full refund of the entry fee.", "If the tournament is postponed, you can keep your place or ask for a full refund of the entry fee."], ["Insurance and liability", "You take part at your own risk. The organizer does not take out insurance for participants. Please check your own cover beforehand, for example home, accident or travel insurance.", "Statutory rights that cannot be excluded by law remain unaffected."]]}}};
   function termsLinkHtml(t) {
     return EVENT_TERMS[t.id] ? '<a class="rules-link" href="#/event/' + esc(t.id) + '/terms" target="_blank" rel="noopener">' + esc(uiText('terms.link')) + ' ↗</a>' : '';
   }
@@ -20055,7 +20106,7 @@ var CLUBS = [
     document.getElementById('privacyContent').innerHTML = '<div lang="' + lang + '"><section class="pt-hero"><div class="pt-hero-copy"><h1>' + esc(T.title) + '</h1><span class="rl-meta">' + esc(meta) + '</span></div></section>' +
       T.sections.map(function(sec, i) {
         return '<article class="rl-section"><span class="rl-num" aria-hidden="true">' + (i + 1) + '</span><h2 class="pv-h">' + esc(sec[0]) + '</h2><div class="rl-body">' +
-          sec.slice(1).map(function(x) { return '<p>' + esc(x).replace(/office@bolao-sports\.com/g, '<a href="mailto:office@bolao-sports.com">$&</a>').replace(/@footvolleyleagueofchampions\b/g, '<a href="https://instagram.com/footvolleyleagueofchampions" target="_blank" rel="noopener">$&</a>') + '</p>'; }).join('') + '</div></article>';
+          sec.slice(1).map(function(x) { return '<p>' + esc(x).replace(/(?:office@bolao-sports|casaftvsweden@gmail)\.com/g, '<a href="mailto:$&">$&</a>').replace(/@footvolleyleagueofchampions\b/g, '<a href="https://instagram.com/footvolleyleagueofchampions" target="_blank" rel="noopener">$&</a>') + '</p>'; }).join('') + '</div></article>';
       }).join('') + '</div>';
     setView('privacy');
   }
@@ -20145,6 +20196,40 @@ var CLUBS = [
   wireBrandFab();
   document.querySelectorAll('img.league-badge').forEach(function(img){ img.src = BADGE_URI; });
   if (DEMO_MODE) document.getElementById('demoBanner').hidden = false;
+
+  // Accessibility, also for parts that are drawn later: a label belongs to its
+  // field (a tap on it opens the field), and names or tiles that lead to another
+  // page work with the keyboard like a link.
+  function tidyAccess() {
+    document.querySelectorAll('.form-group > label:not([for])').forEach(function(l) {
+      if (l.querySelector('input, select, textarea')) return;
+      var f = l.parentNode.querySelector('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([aria-label]), select, textarea');
+      if (!f) return;
+      if (!f.id) f.id = 'field-' + (++tidyAccess.n);
+      l.htmlFor = f.id;
+    });
+    document.querySelectorAll('[data-route]:not(button):not(a):not(tr):not([role])').forEach(function(x) {
+      if (x.querySelector('a, button') || x.closest('a, button')) return;
+      x.setAttribute('role', 'link');
+      x.tabIndex = 0;
+    });
+  }
+  tidyAccess.n = 0;
+  var tidyTimer = null;
+  new MutationObserver(function() {
+    if (tidyTimer) return;
+    tidyTimer = setTimeout(function() { tidyTimer = null; tidyAccess(); }, 200);
+  }).observe(document.body, { childList:true, subtree:true });
+  tidyAccess();
+  document.addEventListener('keydown', function(e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="link"][data-route]')) { e.preventDefault(); e.target.click(); }
+  });
+  // the address after # belongs to the pages, so the jump is done by hand
+  document.getElementById('skipLink').addEventListener('click', function(e) {
+    e.preventDefault();
+    var main = document.getElementById('main');
+    main.focus(); main.scrollIntoView();
+  });
 
   document.getElementById('homeLink').addEventListener('click', function(){ navigate(''); });
   document.addEventListener('click', function(e) {
