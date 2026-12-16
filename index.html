@@ -13049,7 +13049,8 @@ var CLUBS = [
     return days === 1 ? uiText('detail.lastDay') : uiFormat('detail.daysLeft', { n: days });
   }
   // Visitors without an account (fans) only get what they need to follow the
-  // tournament; entry fee, deadline and "registration closed" are for players.
+  // tournament once registration is over. While it is open, entry fee and
+  // deadline are shown to everybody (user's wish, 2026-12-17).
   function isFanView() { return !currentUser; }
   // Optional per tournament: several registration options (t.feeOptions:
   // [{label, price}]) and payment straight to the local organizer (t.payInfo:
@@ -13082,7 +13083,7 @@ var CLUBS = [
     '</section>';
   }
   function glanceHtml(t) {
-    var dl = deadlineInfo(t), fan = isFanView(), mapLink = venueMapLink(t);
+    var dl = deadlineInfo(t), fan = isFanView() && (t.status !== 'upcoming' || regDeadlinePassed(t)), mapLink = venueMapLink(t);
     var cell = function(label, value, sub, cls) {
       return '<div class="glance-cell' + (cls ? ' ' + cls : '') + '"><span class="glance-k">' + label + '</span><span class="glance-v">' + value + '</span>' + (sub ? '<span class="glance-s">' + sub + '</span>' : '') + '</div>';
     };
