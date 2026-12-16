@@ -3601,6 +3601,38 @@
     .layout-toggle button { min-width:40px; min-height:38px; }
     .ig-link { width:38px; height:38px; }
   }
+
+  /* ============ Phone version, simplified (feedback 2026-12-16) ============ */
+  .conversation-bubble.mine { color:#07083f; }
+  .conversation-bubble.mine .conversation-bubble-time { opacity:0.8; }
+  .convo-name { color:inherit; text-decoration:none; }
+  .convo-name:hover { color:var(--cyan); }
+  .reg-part { margin:26px 0 16px; padding-bottom:8px; border-bottom:1px solid rgba(0,242,255,0.35); font-size:28px; color:var(--cyan); }
+  #regForm > .reg-part:first-child { margin-top:0; }
+  #rClubChoice:empty { display:none; }
+  #regForm :is(.reg-club-list, #partnerDropdown) { position:static; }
+  .reg-club-list { max-height:280px; overflow-y:auto; overscroll-behavior:contain; }
+  .reg-club-list .combo-item { width:100%; border:0; background:none; color:inherit; font:inherit; text-align:left; min-height:44px; }
+  .reg-club-list .combo-item:is(:hover, :focus-visible) { background:rgba(0,242,255,0.14); }
+  .me-actions { display:none; }
+  @media (max-width:640px) {
+    /* one bar only, at the bottom; the top keeps logo and language and scrolls away */
+    :root[data-design="ig"] .nav { position:relative; }
+    :root[data-design="ig"] .nav-inner { flex-wrap:nowrap; margin-top:4px; padding:6px 4px; background:none; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+    :root[data-design="ig"] .nav-inner .nav-right { flex:0 0 auto; padding:0; overflow:visible; }
+    :root[data-design="ig"] .nav-inner :is(.auth-nav, .ig-link, .nav-links, .nav-ind) { display:none !important; }
+    .ball-ad, .tcard-shop, .fx-timeline { display:none !important; }
+    :root[data-design="ig"] .layout-toggle:is(#tournamentLayoutToggle, #landingLayoutToggle) { display:none; }
+    /* landing: headline, one button, the next tournament */
+    :root[data-design="ig"] .hero-top, .hero-browse, .hero-actions [data-route="login"], .landing-tour.is-single { display:none; }
+    /* "Report a bug" waits at the end of the page instead of floating over it */
+    body.has-app-bar .bug-fab:not([hidden]) { position:relative; left:auto; bottom:auto; width:max-content; margin:28px auto; padding:0 18px; box-shadow:none; }
+    .bug-fab span { position:static; width:auto; height:auto; overflow:visible; clip:auto; }
+    :root .profile-media-row .profile-media:has(> .profile-media-placeholder) { flex:0 0 auto !important; width:100%; height:auto !important; min-height:0 !important; aspect-ratio:auto !important; flex-direction:column; padding-bottom:14px; }
+    .profile-media:has(> .profile-media-placeholder) .profile-media-upload { position:static; width:100%; padding:0 14px; }
+    .me-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .me-actions .btn { position:relative; flex:1 1 auto; }
+  }
 </style>
 </head>
 <body>
@@ -4600,6 +4632,24 @@ var CLUBS = [
       playersDirectory = snap.docs.map(function(d) { return d.data(); });
     }).catch(function() { playersDirectory = []; });
   }
+
+  // A player photo that cannot be loaded (deleted, storage unavailable): treat
+  // the player as having none on this visit, instead of an empty frame with "?".
+  var mediaRedraw = null;
+  document.addEventListener('error', function(e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'IMG' || !el.src || el.src.indexOf('https://firebasestorage.') !== 0) return;
+    el.style.visibility = 'hidden';
+    var hit = false;
+    playersDirectory.forEach(function(p) {
+      ['photoUrl', 'portraitUrl'].forEach(function(k) { if (p[k] === el.src) { p[k] = null; hit = true; } });
+    });
+    if (!hit || playerProfileEditMode) return;
+    clearTimeout(mediaRedraw);
+    mediaRedraw = setTimeout(function() {
+      if (['player', 'ranking', undefined, ''].indexOf(parseHash().parts[0]) !== -1) route();
+    }, 60);
+  }, true);
 
   function findPlayer(uid) {
     return playersDirectory.find(function(p) { return p.uid === uid; }) || null;
@@ -6674,7 +6724,7 @@ var CLUBS = [
     'registerAccount.switchBtn': 'Log In',
     'footer.questions': 'Questions?',
     'detail.venueOpen': "Map & directions", 
-    'footer.privacy': "Privacy", 'privacy.read': "Read the privacy policy", 'register.termsLabel': "I have read and accept the participation and cancellation terms. *", 'terms.link': "Participation and cancellation terms", 'cookies.text': "We would like to count visits with Google Analytics to improve the website. This uses cookies and only happens if you agree. You can change your choice at any time under “Cookies” at the bottom of the page.", 'cookies.accept': "Accept", 'cookies.decline': "Decline", 'footer.cookies': 'Cookies', 'footer.imprint': 'Imprint',
+    'footer.privacy': "Privacy", 'privacy.read': "Read the privacy policy", 'register.termsLabel': "I have read and accept the participation and cancellation terms. *", 'terms.link': "Participation and cancellation terms", 'cookies.text': "We would like to count visits with Google Analytics to improve the website. This uses cookies and only happens if you agree. You can change your choice at any time under “Cookies” at the bottom of the page.", 'cookies.accept': "Accept", 'cookies.decline': "Decline", 'footer.cookies': 'Cookies', 'register.youHeading': "You", 'register.partnerHeading': "Your partner", 'register.partnerAccount': "Your partner needs an account too. Not in the list? Ask them to register first.", 'register.homeClubPick': "Your home club *", 'register.homeClubSearch': "Search club …", 'register.homeClubHint': "Pick your club here. We save it to your profile.", 'register.homeClubSaved': "Saved to your profile.", 'register.homeClubMissing': "Please pick your home club.", 'profile.editBtn': "Edit profile", 'footer.imprint': 'Imprint',
     'player.backLink': '← Back',
     'home.subtitle': '{n} tournaments across Europe, three formats – LoC 1000, 500 and 100.',
     'home.badgeOpen': 'Sign up',
@@ -6789,7 +6839,7 @@ var CLUBS = [
       'registerAccount.firstNameLabel': 'Vorname *', 'registerAccount.lastNameLabel': 'Nachname *', 'registerAccount.emailLabel': 'E-Mail *', 'registerAccount.phoneLabel': 'Telefon *',
       'registerAccount.passwordLabel': 'Passwort *', 'registerAccount.confirmPasswordLabel': 'Passwort bestätigen *',
       'registerAccount.consentLabel': 'Ich stimme der Verarbeitung meiner Daten für die Kontoerstellung zu. *', 'registerAccount.submitBtn': 'Konto erstellen',
-      'registerAccount.switchText': 'Bereits ein Konto?', 'registerAccount.switchBtn': 'Anmelden', 'footer.questions': 'Fragen?', 'detail.venueOpen': "Karte & Anfahrt", 'footer.privacy': "Datenschutz", 'privacy.read': "Datenschutzerklärung lesen", 'detail.formatValue': "Gruppenphase / K.-o.-Runde", 'detail.perTeam': "pro Team", 'register.termsLabel': "Ich habe die Teilnahme- und Stornobedingungen gelesen und akzeptiere sie. *", 'terms.link': "Teilnahme- und Stornobedingungen", 'cookies.text': "Wir möchten mit Google Analytics Besuche zählen, um die Website zu verbessern. Dafür werden Cookies gesetzt, aber nur, wenn du zustimmst. Du kannst deine Wahl jederzeit unten auf der Seite unter „Cookies“ ändern.", 'cookies.accept': "Akzeptieren", 'cookies.decline': "Ablehnen", 'footer.cookies': 'Cookies', 'footer.imprint': 'Impressum',
+      'registerAccount.switchText': 'Bereits ein Konto?', 'registerAccount.switchBtn': 'Anmelden', 'footer.questions': 'Fragen?', 'detail.venueOpen': "Karte & Anfahrt", 'footer.privacy': "Datenschutz", 'privacy.read': "Datenschutzerklärung lesen", 'detail.formatValue': "Gruppenphase / K.-o.-Runde", 'detail.perTeam': "pro Team", 'register.termsLabel': "Ich habe die Teilnahme- und Stornobedingungen gelesen und akzeptiere sie. *", 'terms.link': "Teilnahme- und Stornobedingungen", 'cookies.text': "Wir möchten mit Google Analytics Besuche zählen, um die Website zu verbessern. Dafür werden Cookies gesetzt, aber nur, wenn du zustimmst. Du kannst deine Wahl jederzeit unten auf der Seite unter „Cookies“ ändern.", 'cookies.accept': "Akzeptieren", 'cookies.decline': "Ablehnen", 'footer.cookies': 'Cookies', 'register.youHeading': "Du", 'register.partnerHeading': "Dein Partner", 'register.partnerAccount': "Dein Partner braucht auch ein Konto. Nicht in der Liste? Dann soll er oder sie sich zuerst registrieren.", 'register.homeClubPick': "Dein Heimverein *", 'register.homeClubSearch': "Verein suchen …", 'register.homeClubHint': "Wähl deinen Verein gleich hier. Wir speichern ihn in deinem Profil.", 'register.homeClubSaved': "In deinem Profil gespeichert.", 'register.homeClubMissing': "Bitte wähl deinen Heimverein.", 'profile.editBtn': "Profil bearbeiten", 'footer.imprint': 'Impressum',
       'player.backLink': '← Zurück', 'home.subtitle': '{n} Turniere in ganz Europa, drei Formate – LoC 1000, 500 und 100.',
       'home.badgeOpen': 'Jetzt anmelden', 'home.badgeCompleted': 'Abgeschlossen',
       'home.teamRegisteredOne': '{n} Team angemeldet', 'home.teamRegisteredMany': '{n} Teams angemeldet', 'home.seasonTag': 'SAISON {year} · {n} TURNIERE',
@@ -6830,7 +6880,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Contraseña *', 'registerAccount.confirmPasswordLabel': 'Confirmar contraseña *',
       'registerAccount.consentLabel': 'Acepto el tratamiento de mis datos para la creación de la cuenta. *', 'registerAccount.submitBtn': 'Crear cuenta',
       'registerAccount.switchText': '¿Ya tienes una cuenta?', 'registerAccount.switchBtn': 'Iniciar sesión', 'footer.questions': '¿Preguntas?', 'detail.venueOpen': "Mapa y cómo llegar", 'footer.privacy': "Privacidad", 'privacy.read': "Leer la política de privacidad", 'detail.teamsLabel': "Equipos inscritos", 'detail.whenLabel': "Cuándo", 'detail.whereLabel': "Dónde", 'detail.glanceHeading': "De un vistazo", 'detail.share': "Compartir", 'detail.copyLink': "Copiar enlace", 'detail.linkCopied': "Enlace copiado", 'detail.creatingGraphic': "Creando imagen…", 'detail.daysLeft': "Quedan {n} días", 'detail.lastDay': "Hoy es el último día", 'detail.regClosed': "Cerrada", 'detail.feeFrom': "desde {fee}", 'detail.perPerson': "por persona", 'detail.regOptions': "Opciones de inscripción", 'detail.payment': "Pago", 'detail.payNote': "La inscripción de tu equipo solo se confirma tras el pago. Indica los nombres de ambos jugadores y vuestra opción en el concepto del pago.", 'detail.resumeTextManual': "Tu equipo está inscrito de forma provisional. Vuestra plaza quedará confirmada en cuanto recibamos el pago.", 'detail.resumeBtnManual': "Ver datos de pago", 'detail.venueHeading': "Sede", 'detail.venueParkingLabel': "Aparcamiento", 'detail.venueChangingLabel': "Vestuarios", 'detail.partnersHeading': "Buscan compañero/a", 'detail.partnersEmpty': "Todavía nadie busca compañero/a. ¿Necesitas uno? Publica tu anuncio en «Buscar compañero/a».", 'detail.partnersAll': "Ver quién busca compañero/a →", 'home.inDays': "En {n} días", 'home.inOneDay': "Mañana", 'home.noUpcoming': "La temporada 2026 ha terminado. Los próximos torneos aparecerán aquí en cuanto se publique el nuevo calendario.", 'news.readRecap': "Leer el resumen", 
-      'detail.formatValue': "Fase de grupos / eliminatorias", 'detail.perTeam': "por equipo", 'register.termsLabel': "He leído y acepto las condiciones de participación y cancelación. *", 'terms.link': "Condiciones de participación y cancelación", 'cookies.text': "Nos gustaría contar las visitas con Google Analytics para mejorar el sitio web. Para ello se usan cookies, solo si estás de acuerdo. Puedes cambiar tu elección en cualquier momento en «Cookies», al final de la página.", 'cookies.accept': "Aceptar", 'cookies.decline': "Rechazar", 'footer.cookies': 'Cookies', 'footer.imprint': 'Aviso legal',
+      'detail.formatValue': "Fase de grupos / eliminatorias", 'detail.perTeam': "por equipo", 'register.termsLabel': "He leído y acepto las condiciones de participación y cancelación. *", 'terms.link': "Condiciones de participación y cancelación", 'cookies.text': "Nos gustaría contar las visitas con Google Analytics para mejorar el sitio web. Para ello se usan cookies, solo si estás de acuerdo. Puedes cambiar tu elección en cualquier momento en «Cookies», al final de la página.", 'cookies.accept': "Aceptar", 'cookies.decline': "Rechazar", 'footer.cookies': 'Cookies', 'register.youHeading': "Tú", 'register.partnerHeading': "Tu compañero/a", 'register.partnerAccount': "Tu compañero/a también necesita una cuenta. ¿No aparece en la lista? Pídele que se registre primero.", 'register.homeClubPick': "Tu club *", 'register.homeClubSearch': "Buscar club …", 'register.homeClubHint': "Elige tu club aquí. Lo guardamos en tu perfil.", 'register.homeClubSaved': "Guardado en tu perfil.", 'register.homeClubMissing': "Elige tu club.", 'profile.editBtn': "Editar perfil", 'footer.imprint': 'Aviso legal',
       'player.backLink': '← Volver', 'home.subtitle': '{n} torneos en toda Europa, tres formatos – LoC 1000, 500 y 100.',
       'home.badgeOpen': 'Inscripción abierta', 'home.badgeCompleted': 'Finalizado',
       'home.teamRegisteredOne': '{n} equipo inscrito', 'home.teamRegisteredMany': '{n} equipos inscritos', 'home.seasonTag': 'TEMPORADA {year} · {n} TORNEOS',
@@ -6871,7 +6921,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Palavra-passe *', 'registerAccount.confirmPasswordLabel': 'Confirmar Palavra-passe *',
       'registerAccount.consentLabel': 'Concordo com o tratamento dos meus dados para a criação da conta. *', 'registerAccount.submitBtn': 'Criar Conta',
       'registerAccount.switchText': 'Já tens conta?', 'registerAccount.switchBtn': 'Iniciar Sessão', 'footer.questions': 'Perguntas?', 'detail.venueOpen': "Mapa e direções", 'footer.privacy': "Privacidade", 'privacy.read': "Ler a política de privacidade", 'detail.teamsLabel': "Equipas inscritas", 'detail.whenLabel': "Quando", 'detail.whereLabel': "Onde", 'detail.glanceHeading': "Resumo", 'detail.share': "Partilhar", 'detail.copyLink': "Copiar link", 'detail.linkCopied': "Link copiado", 'detail.creatingGraphic': "A criar imagem…", 'detail.daysLeft': "Faltam {n} dias", 'detail.lastDay': "Hoje é o último dia", 'detail.regClosed': "Encerrada", 'detail.feeFrom': "a partir de {fee}", 'detail.perPerson': "por pessoa", 'detail.regOptions': "Opções de inscrição", 'detail.payment': "Pagamento", 'detail.payNote': "A inscrição da tua equipa só é confirmada após o pagamento. Indica os nomes dos dois jogadores e a vossa opção na descrição do pagamento.", 'detail.resumeTextManual': "A tua equipa está inscrita provisoriamente. O vosso lugar fica confirmado assim que recebermos o pagamento.", 'detail.resumeBtnManual': "Ver dados de pagamento", 'detail.venueHeading': "Local", 'detail.venueParkingLabel': "Estacionamento", 'detail.venueChangingLabel': "Balneários", 'detail.partnersHeading': "À procura de parceiro/a", 'detail.partnersEmpty': "Ainda ninguém procura parceiro/a. Precisas de um? Publica o teu anúncio em «Encontrar parceiro/a».", 'detail.partnersAll': "Ver quem procura parceiro/a →", 'home.inDays': "Daqui a {n} dias", 'home.inOneDay': "Amanhã", 'home.noUpcoming': "A temporada de 2026 terminou. Os próximos torneios aparecem aqui assim que o novo calendário for publicado.", 'news.readRecap': "Ler o resumo", 
-      'detail.formatValue': "Fase de grupos / eliminatórias", 'detail.perTeam': "por equipa", 'register.termsLabel': "Li e aceito as condições de participação e cancelamento. *", 'terms.link': "Condições de participação e cancelamento", 'cookies.text': "Gostaríamos de contar as visitas com o Google Analytics para melhorar o site. Para isso são usados cookies, apenas se concordares. Podes alterar a tua escolha a qualquer momento em «Cookies», no fundo da página.", 'cookies.accept': "Aceitar", 'cookies.decline': "Recusar", 'footer.cookies': 'Cookies', 'footer.imprint': 'Aviso legal',
+      'detail.formatValue': "Fase de grupos / eliminatórias", 'detail.perTeam': "por equipa", 'register.termsLabel': "Li e aceito as condições de participação e cancelamento. *", 'terms.link': "Condições de participação e cancelamento", 'cookies.text': "Gostaríamos de contar as visitas com o Google Analytics para melhorar o site. Para isso são usados cookies, apenas se concordares. Podes alterar a tua escolha a qualquer momento em «Cookies», no fundo da página.", 'cookies.accept': "Aceitar", 'cookies.decline': "Recusar", 'footer.cookies': 'Cookies', 'register.youHeading': "Tu", 'register.partnerHeading': "O teu parceiro/a", 'register.partnerAccount': "O teu parceiro/a também precisa de uma conta. Não está na lista? Pede-lhe que se registe primeiro.", 'register.homeClubPick': "O teu clube *", 'register.homeClubSearch': "Procurar clube …", 'register.homeClubHint': "Escolhe o teu clube aqui. Guardamo-lo no teu perfil.", 'register.homeClubSaved': "Guardado no teu perfil.", 'register.homeClubMissing': "Escolhe o teu clube.", 'profile.editBtn': "Editar perfil", 'footer.imprint': 'Aviso legal',
       'player.backLink': '← Voltar', 'home.subtitle': '{n} torneios em toda a Europa, três formatos – LoC 1000, 500 e 100.',
       'home.badgeOpen': 'Inscrições abertas', 'home.badgeCompleted': 'Concluído',
       'home.teamRegisteredOne': '{n} equipa inscrita', 'home.teamRegisteredMany': '{n} equipas inscritas', 'home.seasonTag': 'ÉPOCA {year} · {n} TORNEIOS',
@@ -6912,7 +6962,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Adgangskode *', 'registerAccount.confirmPasswordLabel': 'Bekræft adgangskode *',
       'registerAccount.consentLabel': 'Jeg accepterer behandlingen af mine data i forbindelse med oprettelse af konto. *', 'registerAccount.submitBtn': 'Opret konto',
       'registerAccount.switchText': 'Har du allerede en konto?', 'registerAccount.switchBtn': 'Log ind', 'footer.questions': 'Spørgsmål?', 'detail.venueOpen': "Kort og rute", 'footer.privacy': "Privatliv", 'privacy.read': "Læs privatlivspolitikken", 'detail.teamsLabel': "Tilmeldte hold", 'detail.whenLabel': "Hvornår", 'detail.whereLabel': "Hvor", 'detail.glanceHeading': "Overblik", 'detail.share': "Del", 'detail.copyLink': "Kopiér link", 'detail.linkCopied': "Link kopieret", 'detail.creatingGraphic': "Opretter grafik…", 'detail.daysLeft': "{n} dage tilbage", 'detail.lastDay': "Sidste dag i dag", 'detail.regClosed': "Lukket", 'detail.feeFrom': "fra {fee}", 'detail.perPerson': "pr. person", 'detail.regOptions': "Tilmeldingsmuligheder", 'detail.payment': "Betaling", 'detail.payNote': "Jeres tilmelding er først bekræftet, når betalingen er modtaget. Skriv begge spilleres navne og jeres valg i betalingsteksten.", 'detail.resumeTextManual': "Dit hold er foreløbigt tilmeldt. Pladsen er bekræftet, så snart jeres betaling er modtaget.", 'detail.resumeBtnManual': "Vis betalingsoplysninger", 'detail.venueHeading': "Spillested", 'detail.venueParkingLabel': "Parkering", 'detail.venueChangingLabel': "Omklædning", 'detail.partnersHeading': "Søger makker", 'detail.partnersEmpty': "Ingen søger endnu. Mangler du en makker? Opret et opslag under »Find makker«.", 'detail.partnersAll': "Se hvem der søger makker →", 'home.inDays': "Om {n} dage", 'home.inOneDay': "I morgen", 'home.noUpcoming': "Sæsonen 2026 er slut. De næste turneringer vises her, så snart den nye kalender er klar.", 'news.readRecap': "Læs referatet", 
-      'detail.formatValue': "Gruppespil / slutspil", 'detail.perTeam': "pr. hold", 'register.termsLabel': "Jeg har læst og accepterer deltagelses- og afbudsbetingelserne. *", 'terms.link': "Deltagelses- og afbudsbetingelser", 'cookies.text': "Vi vil gerne tælle besøg med Google Analytics for at forbedre hjemmesiden. Det bruger cookies og sker kun, hvis du siger ja. Du kan altid ændre dit valg under \"Cookies\" nederst på siden.", 'cookies.accept': "Acceptér", 'cookies.decline': "Afvis", 'footer.cookies': 'Cookies', 'footer.imprint': 'Impressum',
+      'detail.formatValue': "Gruppespil / slutspil", 'detail.perTeam': "pr. hold", 'register.termsLabel': "Jeg har læst og accepterer deltagelses- og afbudsbetingelserne. *", 'terms.link': "Deltagelses- og afbudsbetingelser", 'cookies.text': "Vi vil gerne tælle besøg med Google Analytics for at forbedre hjemmesiden. Det bruger cookies og sker kun, hvis du siger ja. Du kan altid ændre dit valg under \"Cookies\" nederst på siden.", 'cookies.accept': "Acceptér", 'cookies.decline': "Afvis", 'footer.cookies': 'Cookies', 'register.youHeading': "Dig", 'register.partnerHeading': "Din makker", 'register.partnerAccount': "Din makker skal også have en konto. Ikke på listen? Bed vedkommende om at oprette sig først.", 'register.homeClubPick': "Din hjemmeklub *", 'register.homeClubSearch': "Søg klub …", 'register.homeClubHint': "Vælg din klub her. Vi gemmer den i din profil.", 'register.homeClubSaved': "Gemt i din profil.", 'register.homeClubMissing': "Vælg din hjemmeklub.", 'profile.editBtn': "Rediger profil", 'footer.imprint': 'Impressum',
       'player.backLink': '← Tilbage', 'home.subtitle': '{n} turneringer i hele Europa, tre formater – LoC 1000, 500 og 100.',
       'home.badgeOpen': 'Tilmelding åben', 'home.badgeCompleted': 'Afsluttet',
       'home.teamRegisteredOne': '{n} hold tilmeldt', 'home.teamRegisteredMany': '{n} hold tilmeldt', 'home.seasonTag': 'SÆSON {year} · {n} TURNERINGER',
@@ -6953,7 +7003,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Lösenord *', 'registerAccount.confirmPasswordLabel': 'Bekräfta lösenord *',
       'registerAccount.consentLabel': 'Jag godkänner behandlingen av mina uppgifter för kontoskapande. *', 'registerAccount.submitBtn': 'Skapa konto',
       'registerAccount.switchText': 'Har du redan ett konto?', 'registerAccount.switchBtn': 'Logga in', 'footer.questions': 'Frågor?', 'detail.venueOpen': "Karta och vägbeskrivning", 'footer.privacy': "Integritet", 'privacy.read': "Läs integritetspolicyn", 'detail.teamsLabel': "Anmälda lag", 'detail.whenLabel': "När", 'detail.whereLabel': "Var", 'detail.glanceHeading': "I korthet", 'detail.share': "Dela", 'detail.copyLink': "Kopiera länk", 'detail.linkCopied': "Länk kopierad", 'detail.creatingGraphic': "Skapar bild…", 'detail.daysLeft': "{n} dagar kvar", 'detail.lastDay': "Sista dagen i dag", 'detail.regClosed': "Stängd", 'detail.feeFrom': "från {fee}", 'detail.perPerson': "per person", 'detail.regOptions': "Anmälningsalternativ", 'detail.payment': "Betalning", 'detail.payNote': "Lagets anmälan bekräftas först när betalningen har kommit in. Skriv båda spelarnas namn och ert alternativ i betalningsmeddelandet.", 'detail.resumeTextManual': "Ditt lag är preliminärt anmält. Platsen bekräftas så snart er betalning har kommit in.", 'detail.resumeBtnManual': "Visa betalningsuppgifter", 'detail.venueHeading': "Spelplats", 'detail.venueParkingLabel': "Parkering", 'detail.venueChangingLabel': "Omklädningsrum", 'detail.partnersHeading': "Söker partner", 'detail.partnersEmpty': "Ingen söker ännu. Behöver du en partner? Lägg upp dig under ”Hitta partner”.", 'detail.partnersAll': "Se vilka som söker partner →", 'home.inDays': "Om {n} dagar", 'home.inOneDay': "I morgon", 'home.noUpcoming': "Säsongen 2026 är slut. Nästa turneringar visas här så snart den nya kalendern är klar.", 'news.readRecap': "Läs referatet", 
-      'detail.formatValue': "Gruppspel / slutspel", 'detail.perTeam': "per lag", 'register.termsLabel': "Jag har läst och godkänner deltagar- och avbokningsvillkoren. *", 'terms.link': "Deltagar- och avbokningsvillkor", 'cookies.text': "Vi vill räkna besök med Google Analytics för att förbättra webbplatsen. Det använder cookies och sker bara om du godkänner det. Du kan ändra ditt val när som helst under \"Cookies\" längst ner på sidan.", 'cookies.accept': "Godkänn", 'cookies.decline': "Avvisa", 'footer.cookies': 'Cookies', 'footer.imprint': 'Impressum',
+      'detail.formatValue': "Gruppspel / slutspel", 'detail.perTeam': "per lag", 'register.termsLabel': "Jag har läst och godkänner deltagar- och avbokningsvillkoren. *", 'terms.link': "Deltagar- och avbokningsvillkor", 'cookies.text': "Vi vill räkna besök med Google Analytics för att förbättra webbplatsen. Det använder cookies och sker bara om du godkänner det. Du kan ändra ditt val när som helst under \"Cookies\" längst ner på sidan.", 'cookies.accept': "Godkänn", 'cookies.decline': "Avvisa", 'footer.cookies': 'Cookies', 'register.youHeading': "Du", 'register.partnerHeading': "Din partner", 'register.partnerAccount': "Din partner behöver också ett konto. Finns inte i listan? Be personen registrera sig först.", 'register.homeClubPick': "Din hemmaklubb *", 'register.homeClubSearch': "Sök klubb …", 'register.homeClubHint': "Välj din klubb här. Vi sparar den i din profil.", 'register.homeClubSaved': "Sparad i din profil.", 'register.homeClubMissing': "Välj din hemmaklubb.", 'profile.editBtn': "Redigera profil", 'footer.imprint': 'Impressum',
       'player.backLink': '← Tillbaka', 'home.subtitle': '{n} turneringar över hela Europa, tre format – LoC 1000, 500 och 100.',
       'home.badgeOpen': 'Anmälan öppen', 'home.badgeCompleted': 'Avslutad',
       'home.teamRegisteredOne': '{n} lag anmält', 'home.teamRegisteredMany': '{n} lag anmälda', 'home.seasonTag': 'SÄSONG {year} · {n} TURNERINGAR',
@@ -6994,7 +7044,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Salasana *', 'registerAccount.confirmPasswordLabel': 'Vahvista salasana *',
       'registerAccount.consentLabel': 'Hyväksyn tietojeni käsittelyn tilin luomista varten. *', 'registerAccount.submitBtn': 'Luo tili',
       'registerAccount.switchText': 'Onko sinulla jo tili?', 'registerAccount.switchBtn': 'Kirjaudu sisään', 'footer.questions': 'Kysyttävää?', 'detail.venueOpen': "Kartta ja reitti", 'footer.privacy': "Tietosuoja", 'privacy.read': "Lue tietosuojaseloste", 'detail.teamsLabel': "Ilmoittautuneet joukkueet", 'detail.whenLabel': "Milloin", 'detail.whereLabel': "Missä", 'detail.glanceHeading': "Lyhyesti", 'detail.share': "Jaa", 'detail.copyLink': "Kopioi linkki", 'detail.linkCopied': "Linkki kopioitu", 'detail.creatingGraphic': "Luodaan kuvaa…", 'detail.daysLeft': "{n} päivää jäljellä", 'detail.lastDay': "Viimeinen päivä tänään", 'detail.regClosed': "Suljettu", 'detail.feeFrom': "alkaen {fee}", 'detail.perPerson': "per henkilö", 'detail.regOptions': "Ilmoittautumisvaihtoehdot", 'detail.payment': "Maksu", 'detail.payNote': "Joukkueen ilmoittautuminen vahvistetaan vasta, kun maksu on saapunut. Kirjoita maksun viestiin molempien pelaajien nimet ja valitsemanne vaihtoehto.", 'detail.resumeTextManual': "Joukkueesi on ilmoitettu alustavasti. Paikka vahvistuu heti, kun maksunne on saapunut.", 'detail.resumeBtnManual': "Näytä maksutiedot", 'detail.venueHeading': "Pelipaikka", 'detail.venueParkingLabel': "Pysäköinti", 'detail.venueChangingLabel': "Pukuhuoneet", 'detail.partnersHeading': "Etsii pelikaveria", 'detail.partnersEmpty': "Kukaan ei etsi vielä. Tarvitsetko parin? Jätä ilmoitus pelikaverihakuun.", 'detail.partnersAll': "Katso, kuka etsii pelikaveria →", 'home.inDays': "{n} päivän päästä", 'home.inOneDay': "Huomenna", 'home.noUpcoming': "Kausi 2026 on päättynyt. Seuraavat turnaukset näkyvät täällä heti, kun uusi kalenteri julkaistaan.", 'news.readRecap': "Lue kooste", 
-      'detail.formatValue': "Alkulohkot / pudotuspelit", 'detail.perTeam': "per joukkue", 'register.termsLabel': "Olen lukenut ja hyväksyn osallistumis- ja peruutusehdot. *", 'terms.link': "Osallistumis- ja peruutusehdot", 'cookies.text': "Haluaisimme laskea käyntejä Google Analyticsilla sivuston parantamiseksi. Se käyttää evästeitä ja tapahtuu vain, jos hyväksyt sen. Voit muuttaa valintaasi milloin tahansa sivun alareunan kohdasta \"Cookies\".", 'cookies.accept': "Hyväksy", 'cookies.decline': "Hylkää", 'footer.cookies': 'Cookies', 'footer.imprint': 'Tietoa sivustosta',
+      'detail.formatValue': "Alkulohkot / pudotuspelit", 'detail.perTeam': "per joukkue", 'register.termsLabel': "Olen lukenut ja hyväksyn osallistumis- ja peruutusehdot. *", 'terms.link': "Osallistumis- ja peruutusehdot", 'cookies.text': "Haluaisimme laskea käyntejä Google Analyticsilla sivuston parantamiseksi. Se käyttää evästeitä ja tapahtuu vain, jos hyväksyt sen. Voit muuttaa valintaasi milloin tahansa sivun alareunan kohdasta \"Cookies\".", 'cookies.accept': "Hyväksy", 'cookies.decline': "Hylkää", 'footer.cookies': 'Cookies', 'register.youHeading': "Sinä", 'register.partnerHeading': "Parisi", 'register.partnerAccount': "Myös parisi tarvitsee tilin. Eikö hän ole listalla? Pyydä häntä rekisteröitymään ensin.", 'register.homeClubPick': "Kotiseurasi *", 'register.homeClubSearch': "Etsi seuraa …", 'register.homeClubHint': "Valitse seurasi tässä. Tallennamme sen profiiliisi.", 'register.homeClubSaved': "Tallennettu profiiliisi.", 'register.homeClubMissing': "Valitse kotiseurasi.", 'profile.editBtn': "Muokkaa profiilia", 'footer.imprint': 'Tietoa sivustosta',
       'player.backLink': '← Takaisin', 'home.subtitle': '{n} turnausta ympäri Eurooppaa, kolme formaattia – LoC 1000, 500 ja 100.',
       'home.badgeOpen': 'Ilmoittautuminen avoinna', 'home.badgeCompleted': 'Päättynyt',
       'home.teamRegisteredOne': '{n} joukkue ilmoittautunut', 'home.teamRegisteredMany': '{n} joukkuetta ilmoittautunut', 'home.seasonTag': 'KAUSI {year} · {n} TURNAUSTA',
@@ -7035,7 +7085,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Password *', 'registerAccount.confirmPasswordLabel': 'Conferma Password *',
       'registerAccount.consentLabel': "Acconsento al trattamento dei miei dati per la creazione dell'account. *", 'registerAccount.submitBtn': 'Crea Account',
       'registerAccount.switchText': 'Hai già un account?', 'registerAccount.switchBtn': 'Accedi', 'footer.questions': 'Domande?', 'detail.venueOpen': "Mappa e indicazioni", 'footer.privacy': "Privacy", 'privacy.read': "Leggi l'informativa sulla privacy", 'detail.teamsLabel': "Squadre iscritte", 'detail.whenLabel': "Quando", 'detail.whereLabel': "Dove", 'detail.glanceHeading': "In breve", 'detail.share': "Condividi", 'detail.copyLink': "Copia link", 'detail.linkCopied': "Link copiato", 'detail.creatingGraphic': "Creazione grafica…", 'detail.daysLeft': "{n} giorni rimasti", 'detail.lastDay': "Oggi ultimo giorno", 'detail.regClosed': "Chiuse", 'detail.feeFrom': "da {fee}", 'detail.perPerson': "a persona", 'detail.regOptions': "Opzioni di iscrizione", 'detail.payment': "Pagamento", 'detail.payNote': "L'iscrizione della squadra è confermata solo dopo il pagamento. Indica i nomi di entrambi i giocatori e la vostra opzione nella causale.", 'detail.resumeTextManual': "La tua squadra è iscritta in via provvisoria. Il posto è confermato appena riceviamo il pagamento.", 'detail.resumeBtnManual': "Mostra i dati di pagamento", 'detail.venueHeading': "Sede", 'detail.venueParkingLabel': "Parcheggio", 'detail.venueChangingLabel': "Spogliatoi", 'detail.partnersHeading': "Cercano un compagno", 'detail.partnersEmpty': "Nessuno sta ancora cercando. Ti serve un compagno? Pubblica il tuo annuncio in «Trova un compagno».", 'detail.partnersAll': "Vedi chi cerca un compagno →", 'home.inDays': "Tra {n} giorni", 'home.inOneDay': "Domani", 'home.noUpcoming': "La stagione 2026 è conclusa. I prossimi tornei appariranno qui appena uscirà il nuovo calendario.", 'news.readRecap': "Leggi il resoconto", 
-      'detail.formatValue': "Fase a gironi / eliminazione diretta", 'detail.perTeam': "a squadra", 'register.termsLabel': "Ho letto e accetto le condizioni di partecipazione e cancellazione. *", 'terms.link': "Condizioni di partecipazione e cancellazione", 'cookies.text': "Vorremmo contare le visite con Google Analytics per migliorare il sito. A questo scopo vengono usati cookie, solo se sei d'accordo. Puoi cambiare la tua scelta in qualsiasi momento alla voce «Cookies» in fondo alla pagina.", 'cookies.accept': "Accetta", 'cookies.decline': "Rifiuta", 'footer.cookies': 'Cookies', 'footer.imprint': 'Note legali',
+      'detail.formatValue': "Fase a gironi / eliminazione diretta", 'detail.perTeam': "a squadra", 'register.termsLabel': "Ho letto e accetto le condizioni di partecipazione e cancellazione. *", 'terms.link': "Condizioni di partecipazione e cancellazione", 'cookies.text': "Vorremmo contare le visite con Google Analytics per migliorare il sito. A questo scopo vengono usati cookie, solo se sei d'accordo. Puoi cambiare la tua scelta in qualsiasi momento alla voce «Cookies» in fondo alla pagina.", 'cookies.accept': "Accetta", 'cookies.decline': "Rifiuta", 'footer.cookies': 'Cookies', 'register.youHeading': "Tu", 'register.partnerHeading': "Il tuo partner", 'register.partnerAccount': "Anche il tuo partner ha bisogno di un account. Non è nella lista? Chiedi di registrarsi prima.", 'register.homeClubPick': "Il tuo club *", 'register.homeClubSearch': "Cerca club …", 'register.homeClubHint': "Scegli qui il tuo club. Lo salviamo nel tuo profilo.", 'register.homeClubSaved': "Salvato nel tuo profilo.", 'register.homeClubMissing': "Scegli il tuo club.", 'profile.editBtn': "Modifica profilo", 'footer.imprint': 'Note legali',
       'player.backLink': '← Indietro', 'home.subtitle': '{n} tornei in tutta Europa, tre formati – LoC 1000, 500 e 100.',
       'home.badgeOpen': 'Iscrizioni aperte', 'home.badgeCompleted': 'Concluso',
       'home.teamRegisteredOne': '{n} squadra iscritta', 'home.teamRegisteredMany': '{n} squadre iscritte', 'home.seasonTag': 'STAGIONE {year} · {n} TORNEI',
@@ -7076,7 +7126,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Mot de passe *', 'registerAccount.confirmPasswordLabel': 'Confirmer le Mot de passe *',
       'registerAccount.consentLabel': "J'accepte le traitement de mes données pour la création du compte. *", 'registerAccount.submitBtn': 'Créer un Compte',
       'registerAccount.switchText': 'Vous avez déjà un compte ?', 'registerAccount.switchBtn': 'Se Connecter', 'footer.questions': 'Des questions ?', 'detail.venueOpen': "Carte et itinéraire", 'footer.privacy': "Confidentialité", 'privacy.read': "Lire la politique de confidentialité", 'detail.teamsLabel': "Équipes inscrites", 'detail.whenLabel': "Quand", 'detail.whereLabel': "Où", 'detail.glanceHeading': "En bref", 'detail.share': "Partager", 'detail.copyLink': "Copier le lien", 'detail.linkCopied': "Lien copié", 'detail.creatingGraphic': "Création du visuel…", 'detail.daysLeft': "Plus que {n} jours", 'detail.lastDay': "Dernier jour aujourd'hui", 'detail.regClosed': "Fermées", 'detail.feeFrom': "à partir de {fee}", 'detail.perPerson': "par personne", 'detail.regOptions': "Options d'inscription", 'detail.payment': "Paiement", 'detail.payNote': "L'inscription de ton équipe n'est confirmée qu'après le paiement. Indique les noms des deux joueurs et votre option dans le libellé du paiement.", 'detail.resumeTextManual': "Ton équipe est inscrite provisoirement. Votre place est confirmée dès réception du paiement.", 'detail.resumeBtnManual': "Afficher les informations de paiement", 'detail.venueHeading': "Lieu", 'detail.venueParkingLabel': "Parking", 'detail.venueChangingLabel': "Vestiaires", 'detail.partnersHeading': "Recherche partenaire", 'detail.partnersEmpty': "Personne ne cherche pour l'instant. Besoin d'un partenaire ? Publie ton annonce dans « Trouver un partenaire ».", 'detail.partnersAll': "Voir qui cherche un partenaire →", 'home.inDays': "Dans {n} jours", 'home.inOneDay': "Demain", 'home.noUpcoming': "La saison 2026 est terminée. Les prochains tournois apparaîtront ici dès la publication du nouveau calendrier.", 'news.readRecap': "Lire le résumé", 
-      'detail.formatValue': "Phase de groupes / tableau final", 'detail.perTeam': "par équipe", 'register.termsLabel': "J'ai lu et j'accepte les conditions de participation et d'annulation. *", 'terms.link': "Conditions de participation et d'annulation", 'cookies.text': "Nous aimerions compter les visites avec Google Analytics pour améliorer le site. Des cookies sont utilisés à cet effet, uniquement si tu es d'accord. Tu peux modifier ton choix à tout moment sous « Cookies » en bas de la page.", 'cookies.accept': "Accepter", 'cookies.decline': "Refuser", 'footer.cookies': 'Cookies', 'footer.imprint': 'Mentions légales',
+      'detail.formatValue': "Phase de groupes / tableau final", 'detail.perTeam': "par équipe", 'register.termsLabel': "J'ai lu et j'accepte les conditions de participation et d'annulation. *", 'terms.link': "Conditions de participation et d'annulation", 'cookies.text': "Nous aimerions compter les visites avec Google Analytics pour améliorer le site. Des cookies sont utilisés à cet effet, uniquement si tu es d'accord. Tu peux modifier ton choix à tout moment sous « Cookies » en bas de la page.", 'cookies.accept': "Accepter", 'cookies.decline': "Refuser", 'footer.cookies': 'Cookies', 'register.youHeading': "Toi", 'register.partnerHeading': "Ton/ta partenaire", 'register.partnerAccount': "Ton/ta partenaire a aussi besoin d'un compte. Pas dans la liste ? Demande-lui de s'inscrire d'abord.", 'register.homeClubPick': "Ton club *", 'register.homeClubSearch': "Chercher un club …", 'register.homeClubHint': "Choisis ton club ici. Nous l'enregistrons dans ton profil.", 'register.homeClubSaved': "Enregistré dans ton profil.", 'register.homeClubMissing': "Choisis ton club.", 'profile.editBtn': "Modifier le profil", 'footer.imprint': 'Mentions légales',
       'player.backLink': '← Retour', 'home.subtitle': "{n} tournois à travers l'Europe, trois formats – LoC 1000, 500 et 100.",
       'home.badgeOpen': 'Inscriptions ouvertes', 'home.badgeCompleted': 'Terminé',
       'home.teamRegisteredOne': '{n} équipe inscrite', 'home.teamRegisteredMany': '{n} équipes inscrites', 'home.seasonTag': 'SAISON {year} · {n} TOURNOIS',
@@ -7117,7 +7167,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Lozinka *', 'registerAccount.confirmPasswordLabel': 'Potvrdi Lozinku *',
       'registerAccount.consentLabel': 'Suglasan/na sam s obradom mojih podataka radi otvaranja računa. *', 'registerAccount.submitBtn': 'Otvori Račun',
       'registerAccount.switchText': 'Već imate račun?', 'registerAccount.switchBtn': 'Prijava', 'footer.questions': 'Pitanja?', 'detail.venueOpen': "Karta i upute", 'footer.privacy': "Privatnost", 'privacy.read': "Pročitaj pravila privatnosti", 'detail.teamsLabel': "Prijavljeni timovi", 'detail.whenLabel': "Kada", 'detail.whereLabel': "Gdje", 'detail.glanceHeading': "Ukratko", 'detail.share': "Podijeli", 'detail.copyLink': "Kopiraj poveznicu", 'detail.linkCopied': "Poveznica kopirana", 'detail.creatingGraphic': "Izrada grafike…", 'detail.daysLeft': "Preostalo dana: {n}", 'detail.lastDay': "Danas je zadnji dan", 'detail.regClosed': "Zatvoreno", 'detail.feeFrom': "od {fee}", 'detail.perPerson': "po osobi", 'detail.regOptions': "Opcije prijave", 'detail.payment': "Plaćanje", 'detail.payNote': "Prijava tima potvrđuje se tek nakon uplate. U opis plaćanja upiši imena oba igrača i vašu opciju.", 'detail.resumeTextManual': "Tvoj tim je privremeno prijavljen. Mjesto je potvrđeno čim uplata stigne.", 'detail.resumeBtnManual': "Prikaži podatke za uplatu", 'detail.venueHeading': "Mjesto održavanja", 'detail.venueParkingLabel': "Parking", 'detail.venueChangingLabel': "Svlačionice", 'detail.partnersHeading': "Traže partnera", 'detail.partnersEmpty': "Još nitko ne traži. Trebaš partnera? Objavi oglas u »Pronađi partnera«.", 'detail.partnersAll': "Pogledaj tko traži partnera →", 'home.inDays': "Za {n} dana", 'home.inOneDay': "Sutra", 'home.noUpcoming': "Sezona 2026. je završena. Sljedeći turniri pojavit će se ovdje čim izađe novi kalendar.", 'news.readRecap': "Pročitaj izvještaj", 'home.subtitle': "{n} turnira diljem Europe, tri formata – LoC 1000, 500 i 100.", 'home.badgeOpen': "Prijave otvorene", 'home.badgeCompleted': "Završeno", 'home.teamRegisteredOne': "{n} prijavljeni tim", 'home.teamRegisteredMany': "Prijavljeni timovi: {n}", 'home.seasonTag': "SEZONA {year} · TURNIRI: {n}", 'schedule.scrollHint': "← Pomakni za prikaz svih terena ({n}) →", 'schedule.court': "Teren {n}", 'schedule.noDays': "Još nema postavljenih dana.", 'schedule.label': "Raspored", 'schedule.viewLink': "Prikaži raspored", 
-      'detail.formatValue': "Grupna faza / eliminacije", 'detail.perTeam': "po timu", 'player.backLink': "← Natrag", 'division.men': "Muškarci", 'division.women': "Žene", 'division.suffix': "", 'live.bracketLabel': "Ždrijeb uživo", 'live.resultsLabel': "Rezultati", 'live.formatLabel': "Format turnira", 'register.termsLabel': "Pročitao/la sam i prihvaćam uvjete sudjelovanja i otkazivanja. *", 'terms.link': "Uvjeti sudjelovanja i otkazivanja", 'cookies.text': "Željeli bismo brojati posjete pomoću Google Analyticsa kako bismo poboljšali stranicu. Za to se koriste kolačići, ali samo ako pristaneš. Svoj izbor možeš promijeniti u bilo kojem trenutku pod „Cookies“ na dnu stranice.", 'cookies.accept': "Prihvati", 'cookies.decline': "Odbij", 'footer.cookies': 'Cookies', 'footer.imprint': 'Impresum'
+      'detail.formatValue': "Grupna faza / eliminacije", 'detail.perTeam': "po timu", 'player.backLink': "← Natrag", 'division.men': "Muškarci", 'division.women': "Žene", 'division.suffix': "", 'live.bracketLabel': "Ždrijeb uživo", 'live.resultsLabel': "Rezultati", 'live.formatLabel': "Format turnira", 'register.termsLabel': "Pročitao/la sam i prihvaćam uvjete sudjelovanja i otkazivanja. *", 'terms.link': "Uvjeti sudjelovanja i otkazivanja", 'cookies.text': "Željeli bismo brojati posjete pomoću Google Analyticsa kako bismo poboljšali stranicu. Za to se koriste kolačići, ali samo ako pristaneš. Svoj izbor možeš promijeniti u bilo kojem trenutku pod „Cookies“ na dnu stranice.", 'cookies.accept': "Prihvati", 'cookies.decline': "Odbij", 'footer.cookies': 'Cookies', 'register.youHeading': "Ti", 'register.partnerHeading': "Tvoj partner", 'register.partnerAccount': "I tvoj partner treba račun. Nije na popisu? Zamoli ga da se prvo registrira.", 'register.homeClubPick': "Tvoj matični klub *", 'register.homeClubSearch': "Traži klub …", 'register.homeClubHint': "Odaberi svoj klub ovdje. Spremamo ga u tvoj profil.", 'register.homeClubSaved': "Spremljeno u tvoj profil.", 'register.homeClubMissing': "Odaberi svoj matični klub.", 'profile.editBtn': "Uredi profil", 'footer.imprint': 'Impresum'
     },
     el: {
       'nav.tournaments': 'Τουρνουά', 'nav.ranking': 'Κατάταξη', 'nav.about': "Σχετικά", 'nav.imprint': 'Νομικές πληροφορίες', 'nav.login': 'Σύνδεση', 'nav.register': 'Εγγραφή', 'nav.logout': 'Αποσύνδεση',
@@ -7151,7 +7201,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Κωδικός πρόσβασης *', 'registerAccount.confirmPasswordLabel': 'Επιβεβαίωση Κωδικού Πρόσβασης *',
       'registerAccount.consentLabel': 'Συμφωνώ με την επεξεργασία των δεδομένων μου για τη δημιουργία λογαριασμού. *', 'registerAccount.submitBtn': 'Δημιουργία Λογαριασμού',
       'registerAccount.switchText': 'Έχεις ήδη λογαριασμό;', 'registerAccount.switchBtn': 'Σύνδεση', 'footer.questions': 'Ερωτήσεις;', 'detail.venueOpen': "Χάρτης & διαδρομή", 'footer.privacy': "Απόρρητο", 'privacy.read': "Διάβασε την πολιτική απορρήτου", 'detail.teamsLabel': "Εγγεγραμμένες ομάδες", 'detail.whenLabel': "Πότε", 'detail.whereLabel': "Πού", 'detail.glanceHeading': "Με μια ματιά", 'detail.share': "Κοινοποίηση", 'detail.copyLink': "Αντιγραφή συνδέσμου", 'detail.linkCopied': "Ο σύνδεσμος αντιγράφηκε", 'detail.creatingGraphic': "Δημιουργία γραφικού…", 'detail.daysLeft': "Απομένουν {n} ημέρες", 'detail.lastDay': "Τελευταία ημέρα σήμερα", 'detail.regClosed': "Έκλεισαν", 'detail.feeFrom': "από {fee}", 'detail.perPerson': "ανά άτομο", 'detail.regOptions': "Επιλογές εγγραφής", 'detail.payment': "Πληρωμή", 'detail.payNote': "Η εγγραφή της ομάδας σου επιβεβαιώνεται μόνο μετά την πληρωμή. Γράψε τα ονόματα και των δύο παικτών και την επιλογή σας στην αιτιολογία πληρωμής.", 'detail.resumeTextManual': "Η ομάδα σου έχει εγγραφεί προσωρινά. Η θέση επιβεβαιώνεται μόλις λάβουμε την πληρωμή σας.", 'detail.resumeBtnManual': "Εμφάνιση στοιχείων πληρωμής", 'detail.venueHeading': "Χώρος διεξαγωγής", 'detail.venueParkingLabel': "Στάθμευση", 'detail.venueChangingLabel': "Αποδυτήρια", 'detail.partnersHeading': "Αναζητούν συμπαίκτη", 'detail.partnersEmpty': "Κανείς δεν αναζητά ακόμη. Χρειάζεσαι συμπαίκτη; Βάλε την αγγελία σου στην «Εύρεση συμπαίκτη».", 'detail.partnersAll': "Δες ποιος αναζητά συμπαίκτη →", 'home.inDays': "Σε {n} ημέρες", 'home.inOneDay': "Αύριο", 'home.noUpcoming': "Η σεζόν 2026 ολοκληρώθηκε. Τα επόμενα τουρνουά θα εμφανιστούν εδώ μόλις βγει το νέο πρόγραμμα.", 'news.readRecap': "Διάβασε την ανασκόπηση", 'home.subtitle': "{n} τουρνουά σε όλη την Ευρώπη, τρία φορμά – LoC 1000, 500 και 100.", 'home.badgeOpen': "Εγγραφές ανοιχτές", 'home.badgeCompleted': "Ολοκληρώθηκε", 'home.teamRegisteredOne': "{n} εγγεγραμμένη ομάδα", 'home.teamRegisteredMany': "{n} εγγεγραμμένες ομάδες", 'home.seasonTag': "ΣΕΖΟΝ {year} · {n} ΤΟΥΡΝΟΥΑ", 'schedule.scrollHint': "← Σύρε για να δεις και τα {n} γήπεδα →", 'schedule.court': "Γήπεδο {n}", 'schedule.noDays': "Δεν έχουν οριστεί ακόμη ημέρες.", 'schedule.label': "Πρόγραμμα", 'schedule.viewLink': "Δες το πρόγραμμα", 
-      'detail.formatValue': "Φάση ομίλων / νοκ άουτ", 'detail.perTeam': "ανά ομάδα", 'player.backLink': "← Πίσω", 'division.men': "Άνδρες", 'division.women': "Γυναίκες", 'division.suffix': "", 'live.bracketLabel': "Ζωντανό ταμπλό", 'live.resultsLabel': "Αποτελέσματα", 'live.formatLabel': "Φορμά τουρνουά", 'register.termsLabel': "Διάβασα και αποδέχομαι τους όρους συμμετοχής και ακύρωσης. *", 'terms.link': "Όροι συμμετοχής και ακύρωσης", 'cookies.text': "Θα θέλαμε να μετράμε τις επισκέψεις με το Google Analytics για να βελτιώσουμε τον ιστότοπο. Χρησιμοποιούνται cookies, μόνο αν συμφωνείς. Μπορείς να αλλάξεις την επιλογή σου οποιαδήποτε στιγμή στο «Cookies», στο κάτω μέρος της σελίδας.", 'cookies.accept': "Αποδοχή", 'cookies.decline': "Απόρριψη", 'footer.cookies': 'Cookies', 'footer.imprint': 'Νομικές πληροφορίες'
+      'detail.formatValue': "Φάση ομίλων / νοκ άουτ", 'detail.perTeam': "ανά ομάδα", 'player.backLink': "← Πίσω", 'division.men': "Άνδρες", 'division.women': "Γυναίκες", 'division.suffix': "", 'live.bracketLabel': "Ζωντανό ταμπλό", 'live.resultsLabel': "Αποτελέσματα", 'live.formatLabel': "Φορμά τουρνουά", 'register.termsLabel': "Διάβασα και αποδέχομαι τους όρους συμμετοχής και ακύρωσης. *", 'terms.link': "Όροι συμμετοχής και ακύρωσης", 'cookies.text': "Θα θέλαμε να μετράμε τις επισκέψεις με το Google Analytics για να βελτιώσουμε τον ιστότοπο. Χρησιμοποιούνται cookies, μόνο αν συμφωνείς. Μπορείς να αλλάξεις την επιλογή σου οποιαδήποτε στιγμή στο «Cookies», στο κάτω μέρος της σελίδας.", 'cookies.accept': "Αποδοχή", 'cookies.decline': "Απόρριψη", 'footer.cookies': 'Cookies', 'register.youHeading': "Εσύ", 'register.partnerHeading': "Ο/Η σύντροφός σου", 'register.partnerAccount': "Και ο/η σύντροφός σου χρειάζεται λογαριασμό. Δεν είναι στη λίστα; Ζήτησέ του/της να εγγραφεί πρώτα.", 'register.homeClubPick': "Ο σύλλογός σου *", 'register.homeClubSearch': "Αναζήτηση συλλόγου …", 'register.homeClubHint': "Διάλεξε τον σύλλογό σου εδώ. Τον αποθηκεύουμε στο προφίλ σου.", 'register.homeClubSaved': "Αποθηκεύτηκε στο προφίλ σου.", 'register.homeClubMissing': "Διάλεξε τον σύλλογό σου.", 'profile.editBtn': "Επεξεργασία προφίλ", 'footer.imprint': 'Νομικές πληροφορίες'
     },
     tr: {
       'nav.tournaments': 'Turnuvalar', 'nav.ranking': 'Sıralama', 'nav.about': "Hakkında", 'nav.imprint': 'Yasal Bilgiler', 'nav.login': 'Giriş Yap', 'nav.register': 'Kayıt Ol', 'nav.logout': 'Çıkış Yap',
@@ -7185,7 +7235,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Şifre *', 'registerAccount.confirmPasswordLabel': 'Şifreyi Onayla *',
       'registerAccount.consentLabel': 'Hesap oluşturma için verilerimin işlenmesini kabul ediyorum. *', 'registerAccount.submitBtn': 'Hesap Oluştur',
       'registerAccount.switchText': 'Zaten bir hesabın var mı?', 'registerAccount.switchBtn': 'Giriş Yap', 'footer.questions': 'Sorularınız mı var?', 'detail.venueOpen': "Harita ve yol tarifi", 'footer.privacy': "Gizlilik", 'privacy.read': "Gizlilik politikasını oku", 'detail.teamsLabel': "Kayıtlı takımlar", 'detail.whenLabel': "Ne zaman", 'detail.whereLabel': "Nerede", 'detail.glanceHeading': "Bir bakışta", 'detail.share': "Paylaş", 'detail.copyLink': "Bağlantıyı kopyala", 'detail.linkCopied': "Bağlantı kopyalandı", 'detail.creatingGraphic': "Görsel hazırlanıyor…", 'detail.daysLeft': "Son {n} gün", 'detail.lastDay': "Bugün son gün", 'detail.regClosed': "Kapalı", 'detail.feeFrom': "{fee} itibarıyla", 'detail.perPerson': "kişi başı", 'detail.regOptions': "Kayıt seçenekleri", 'detail.payment': "Ödeme", 'detail.payNote': "Takım kaydın ancak ödemeden sonra onaylanır. Lütfen ödeme açıklamasına iki oyuncunun adını ve seçeneğinizi yazın.", 'detail.resumeTextManual': "Takımın geçici olarak kayıtlı. Ödemeniz ulaşır ulaşmaz yeriniz onaylanır.", 'detail.resumeBtnManual': "Ödeme bilgilerini göster", 'detail.venueHeading': "Turnuva yeri", 'detail.venueParkingLabel': "Otopark", 'detail.venueChangingLabel': "Soyunma odaları", 'detail.partnersHeading': "Partner arayanlar", 'detail.partnersEmpty': "Henüz arayan yok. Partnere mi ihtiyacın var? Partner bulma sayfasına ilan ver.", 'detail.partnersAll': "Partner arayanları gör →", 'home.inDays': "{n} gün sonra", 'home.inOneDay': "Yarın", 'home.noUpcoming': "2026 sezonu tamamlandı. Yeni takvim açıklanır açıklanmaz sıradaki turnuvalar burada görünecek.", 'news.readRecap': "Özeti oku", 'home.subtitle': "Avrupa genelinde {n} turnuva, üç format – LoC 1000, 500 ve 100.", 'home.badgeOpen': "Kayıtlar açık", 'home.badgeCompleted': "Tamamlandı", 'home.teamRegisteredOne': "{n} takım kayıtlı", 'home.teamRegisteredMany': "{n} takım kayıtlı", 'home.seasonTag': "{year} SEZONU · {n} TURNUVA", 'schedule.scrollHint': "← {n} kortun tamamını görmek için kaydır →", 'schedule.court': "Kort {n}", 'schedule.noDays': "Henüz gün eklenmedi.", 'schedule.label': "Program", 'schedule.viewLink': "Programı gör", 
-      'detail.formatValue': "Grup aşaması / eleme turu", 'detail.perTeam': "takım başı", 'player.backLink': "← Geri", 'division.men': "Erkekler", 'division.women': "Kadınlar", 'division.suffix': "", 'live.bracketLabel': "Canlı tablo", 'live.resultsLabel': "Sonuçlar", 'live.formatLabel': "Turnuva formatı", 'register.termsLabel': "Katılım ve iptal koşullarını okudum ve kabul ediyorum. *", 'terms.link': "Katılım ve iptal koşulları", 'cookies.text': "Web sitesini geliştirmek için ziyaretleri Google Analytics ile saymak istiyoruz. Bunun için çerezler kullanılır, ancak yalnızca kabul edersen. Seçimini istediğin zaman sayfanın altındaki \"Cookies\" bölümünden değiştirebilirsin.", 'cookies.accept': "Kabul et", 'cookies.decline': "Reddet", 'footer.cookies': 'Cookies', 'footer.imprint': 'Yasal Bilgiler'
+      'detail.formatValue': "Grup aşaması / eleme turu", 'detail.perTeam': "takım başı", 'player.backLink': "← Geri", 'division.men': "Erkekler", 'division.women': "Kadınlar", 'division.suffix': "", 'live.bracketLabel': "Canlı tablo", 'live.resultsLabel': "Sonuçlar", 'live.formatLabel': "Turnuva formatı", 'register.termsLabel': "Katılım ve iptal koşullarını okudum ve kabul ediyorum. *", 'terms.link': "Katılım ve iptal koşulları", 'cookies.text': "Web sitesini geliştirmek için ziyaretleri Google Analytics ile saymak istiyoruz. Bunun için çerezler kullanılır, ancak yalnızca kabul edersen. Seçimini istediğin zaman sayfanın altındaki \"Cookies\" bölümünden değiştirebilirsin.", 'cookies.accept': "Kabul et", 'cookies.decline': "Reddet", 'footer.cookies': 'Cookies', 'register.youHeading': "Sen", 'register.partnerHeading': "Partnerin", 'register.partnerAccount': "Partnerinin de bir hesabı olmalı. Listede yok mu? Önce kaydolmasını iste.", 'register.homeClubPick': "Kulübün *", 'register.homeClubSearch': "Kulüp ara …", 'register.homeClubHint': "Kulübünü burada seç. Profiline kaydediyoruz.", 'register.homeClubSaved': "Profiline kaydedildi.", 'register.homeClubMissing': "Lütfen kulübünü seç.", 'profile.editBtn': "Profili düzenle", 'footer.imprint': 'Yasal Bilgiler'
     },
     no: {
       'nav.tournaments': 'Turneringer', 'nav.ranking': 'Rangering', 'nav.about': "Om oss", 'nav.imprint': 'Impressum', 'nav.login': 'Logg inn', 'nav.register': 'Registrer', 'nav.logout': 'Logg ut',
@@ -7219,7 +7269,7 @@ var CLUBS = [
       'registerAccount.passwordLabel': 'Passord *', 'registerAccount.confirmPasswordLabel': 'Bekreft Passord *',
       'registerAccount.consentLabel': 'Jeg godtar behandlingen av mine data for kontoopprettelse. *', 'registerAccount.submitBtn': 'Opprett Konto',
       'registerAccount.switchText': 'Har du allerede en konto?', 'registerAccount.switchBtn': 'Logg Inn', 'footer.questions': 'Spørsmål?', 'detail.venueOpen': "Kart og veibeskrivelse", 'footer.privacy': "Personvern", 'privacy.read': "Les personvernerklæringen", 'detail.teamsLabel': "Påmeldte lag", 'detail.whenLabel': "Når", 'detail.whereLabel': "Hvor", 'detail.glanceHeading': "Kort oppsummert", 'detail.share': "Del", 'detail.copyLink': "Kopier lenke", 'detail.linkCopied': "Lenke kopiert", 'detail.creatingGraphic': "Lager grafikk…", 'detail.daysLeft': "{n} dager igjen", 'detail.lastDay': "Siste dag i dag", 'detail.regClosed': "Stengt", 'detail.feeFrom': "fra {fee}", 'detail.perPerson': "per person", 'detail.regOptions': "Påmeldingsalternativer", 'detail.payment': "Betaling", 'detail.payNote': "Lagets påmelding bekreftes først når betalingen er mottatt. Skriv begge spillernes navn og alternativet deres i betalingsmeldingen.", 'detail.resumeTextManual': "Laget ditt er foreløpig påmeldt. Plassen er bekreftet så snart betalingen er mottatt.", 'detail.resumeBtnManual': "Vis betalingsinformasjon", 'detail.venueHeading': "Spillested", 'detail.venueParkingLabel': "Parkering", 'detail.venueChangingLabel': "Garderober", 'detail.partnersHeading': "Søker makker", 'detail.partnersEmpty': "Ingen søker ennå. Trenger du en makker? Legg ut en annonse under «Finn makker».", 'detail.partnersAll': "Se hvem som søker makker →", 'home.inDays': "Om {n} dager", 'home.inOneDay': "I morgen", 'home.noUpcoming': "Sesongen 2026 er ferdig. De neste turneringene vises her så snart den nye kalenderen er klar.", 'news.readRecap': "Les referatet", 'home.subtitle': "{n} turneringer over hele Europa, tre formater – LoC 1000, 500 og 100.", 'home.badgeOpen': "Påmelding åpen", 'home.badgeCompleted': "Avsluttet", 'home.teamRegisteredOne': "{n} lag påmeldt", 'home.teamRegisteredMany': "{n} lag påmeldt", 'home.seasonTag': "SESONG {year} · {n} TURNERINGER", 'schedule.scrollHint': "← Rull for å se alle {n} baner →", 'schedule.court': "Bane {n}", 'schedule.noDays': "Ingen dager er satt opp ennå.", 'schedule.label': "Spilleplan", 'schedule.viewLink': "Se spilleplanen", 
-      'detail.formatValue': "Gruppespill / sluttspill", 'detail.perTeam': "per lag", 'player.backLink': "← Tilbake", 'division.men': "Herrer", 'division.women': "Damer", 'division.suffix': "", 'live.bracketLabel': "Live-tabell", 'live.resultsLabel': "Resultater", 'live.formatLabel': "Turneringsformat", 'register.termsLabel': "Jeg har lest og godtar deltakelses- og avbestillingsvilkårene. *", 'terms.link': "Deltakelses- og avbestillingsvilkår", 'cookies.text': "Vi vil gjerne telle besøk med Google Analytics for å forbedre nettsiden. Det bruker cookies og skjer bare hvis du godtar det. Du kan endre valget ditt når som helst under \"Cookies\" nederst på siden.", 'cookies.accept': "Godta", 'cookies.decline': "Avslå", 'footer.cookies': 'Cookies', 'footer.imprint': 'Impressum'
+      'detail.formatValue': "Gruppespill / sluttspill", 'detail.perTeam': "per lag", 'player.backLink': "← Tilbake", 'division.men': "Herrer", 'division.women': "Damer", 'division.suffix': "", 'live.bracketLabel': "Live-tabell", 'live.resultsLabel': "Resultater", 'live.formatLabel': "Turneringsformat", 'register.termsLabel': "Jeg har lest og godtar deltakelses- og avbestillingsvilkårene. *", 'terms.link': "Deltakelses- og avbestillingsvilkår", 'cookies.text': "Vi vil gjerne telle besøk med Google Analytics for å forbedre nettsiden. Det bruker cookies og skjer bare hvis du godtar det. Du kan endre valget ditt når som helst under \"Cookies\" nederst på siden.", 'cookies.accept': "Godta", 'cookies.decline': "Avslå", 'footer.cookies': 'Cookies', 'register.youHeading': "Deg", 'register.partnerHeading': "Din partner", 'register.partnerAccount': "Partneren din trenger også en konto. Ikke i listen? Be vedkommende registrere seg først.", 'register.homeClubPick': "Din hjemmeklubb *", 'register.homeClubSearch': "Søk klubb …", 'register.homeClubHint': "Velg klubben din her. Vi lagrer den i profilen din.", 'register.homeClubSaved': "Lagret i profilen din.", 'register.homeClubMissing': "Velg hjemmeklubben din.", 'profile.editBtn': "Rediger profil", 'footer.imprint': 'Impressum'
     }
   };
 
@@ -9805,7 +9855,7 @@ var CLUBS = [
       ticker = ''; statsHtml = '';
     } else if (heroTop) heroTop.innerHTML = '';
     el.innerHTML = ticker + statsHtml +
-      (tours.length ? '<section class="landing-section"><div class="container">' +
+      (tours.length ? '<section class="landing-section landing-tour' + (tours.length < 2 ? ' is-single' : '') + '"><div class="container">' +
         '<div class="landing-section-head"><h2>' + esc(uiFormat('landing.tourTitle', { year: season })) + '</h2>' +
         '<div class="landing-head-actions">' +
           (igDesign ? '<div class="layout-toggle" id="landingLayoutToggle" role="group" aria-label="Tournament layout"><span class="layout-toggle-thumb" aria-hidden="true"></span>' +
@@ -9916,13 +9966,14 @@ var CLUBS = [
           markStop(i);
         }
       });
-      if (landingLayout === 'ring') {
+      var layoutNow = isPhone() ? 'grid' : landingLayout;
+      if (layoutNow === 'ring') {
         var cards = Array.prototype.map.call(railEl.children, function(c) { return c.outerHTML; });
         var startIdx = nextCard ? Array.prototype.indexOf.call(railEl.children, nextCard) : 0;
         railEl.className = 'tour-round' + (tlEl ? ' has-tl' : '');
         ringApi = mountRoundCarousel(railEl, cards, { start: Math.max(0, startIdx), label: uiFormat('landing.tourTitle', { year: season }), onFront: markStop });
         window.__landingRing = ringApi ? { api: ringApi, n: cards.length, start: Math.max(0, startIdx) } : null;
-      } else if (landingLayout === 'grid') {
+      } else if (layoutNow === 'grid') {
         railEl.className = 'tournament-grid is-overview tour-overview';
         Array.prototype.forEach.call(railEl.children, function(c, i) { c.style.setProperty('--i', i); });
       } else {
@@ -10375,6 +10426,13 @@ var CLUBS = [
   // Tournaments page defaults to the overview (order: overview, ring, swipe —
   // only the chosen one shows its name), the landing page to the ring; each
   // remembers its own choice per browser.
+  // Phones always get the plain overview: the 3D ring does not work on a small
+  // screen (feedback 2026-12-16), so the layout buttons are hidden there too.
+  function isPhone() { return !!window.matchMedia && matchMedia('(max-width:640px)').matches; }
+  if (window.matchMedia) matchMedia('(max-width:640px)').addEventListener('change', function() {
+    var p0 = parseHash().parts[0];
+    if (!p0 || p0 === 'tournaments') route();
+  });
   var LAYOUTS = ['rail', 'ring', 'grid'];
   function storedLayout(key, def) {
     try { var v = localStorage.getItem(key); return LAYOUTS.indexOf(v) !== -1 ? v : def; } catch (e) { return def; }
@@ -10409,9 +10467,10 @@ var CLUBS = [
   }
   function setupTournamentRail(list, start) {
     var ig = document.documentElement.getAttribute('data-design') === 'ig';
-    var on = ig && list.length > 0 && tournamentLayout === 'rail';
-    grid.classList.toggle('is-overview', ig && tournamentLayout === 'grid');
-    if (ig && tournamentLayout === 'grid') railSlots().forEach(function(sl, i) { sl.style.setProperty('--i', i); });
+    var layoutNow = isPhone() ? 'grid' : tournamentLayout;
+    var on = ig && list.length > 0 && layoutNow === 'rail';
+    grid.classList.toggle('is-overview', ig && layoutNow === 'grid');
+    if (ig && layoutNow === 'grid') railSlots().forEach(function(sl, i) { sl.style.setProperty('--i', i); });
     syncLayoutToggle();
     grid.classList.toggle('is-rail', on);
     railIndex = -1; railStart = start; railNav.innerHTML = '';
@@ -10890,7 +10949,7 @@ var CLUBS = [
       updateSeasonTag(filter);
       return;
     }
-    var igRound = document.documentElement.getAttribute('data-design') === 'ig' && tournamentLayout === 'ring';
+    var igRound = document.documentElement.getAttribute('data-design') === 'ig' && tournamentLayout === 'ring' && !isPhone();
     if (igRound) {
       grid.classList.remove('is-rail', 'is-overview');
       grid.classList.add('is-round');
@@ -12992,12 +13051,6 @@ var CLUBS = [
     return '<div class="form-group"><label for="' + id + '">' + esc(label) + '</label><select id="' + id + '" required><option value="">' + esc(uiText('register.optionChoose')) + '</option>' +
       t.feeOptions.map(function(o, i) { return '<option value="' + i + '">' + esc(o.label) + ' – €' + esc(o.price) + '</option>'; }).join('') + '</select></div>';
   }
-  function optionFieldsHtml(t) {
-    if (!hasFeeOptions(t)) return '';
-    return '<div>' + (t.feePer === 'person'
-      ? optionSelectHtml(t, 'rOption', uiText('register.optionMine')) + optionSelectHtml(t, 'rPartnerOption', uiText('register.optionPartner'))
-      : optionSelectHtml(t, 'rOption', uiText('register.optionTeam'))) + '</div><p class="reg-total" id="rOptionTotal" aria-live="polite"></p>';
-  }
   function chosenOptions(t, me, partner) {
     var ids = t.feePer === 'person' ? ['rOption', 'rPartnerOption'] : ['rOption'], out = [];
     ids.forEach(function(id, i) {
@@ -13628,10 +13681,11 @@ var CLUBS = [
       if (user) { user[field] = value; demoSaveUsers(users); }
     } else {
       var update = {}; update[field] = value;
-      firebase.firestore().collection('players').doc(uid).set(update, { merge:true });
+      var saving = firebase.firestore().collection('players').doc(uid).set(update, { merge:true });
     }
     var dirEntry = findPlayer(uid);
     if (dirEntry) dirEntry[field] = value;
+    return saving || Promise.resolve();
   }
 
   // Self-edit photo/video — the two are mutually exclusive, uploading one clears
@@ -14325,7 +14379,7 @@ var CLUBS = [
         '<h1 class="profile-name-row">' + (player.portraitUrl ? '<img class="profile-portrait" src="' + esc(player.portraitUrl) + '" alt="">' : '') +
           '<span>' + (player.name ? esc(player.name) : 'Unnamed player') + '</span></h1>' +
         nameEditHtml +
-        editToggleHtml +
+        editToggleHtml + meActionsHtml(player.uid) +
         '<div class="medal-row" id="playerMedalRow"></div>' +
         '<div class="follow-row" id="playerFollowRow"></div>' +
       '</div>' +
@@ -14733,6 +14787,24 @@ var CLUBS = [
     })(t0);
   }
 
+  // The phone version has only the bar at the bottom, so everything that sits in
+  // the top bar on a computer is on the own profile ("Me") there.
+  function meActionsHtml(uid) {
+    if (!currentUser || currentUser.uid !== uid) return '';
+    var b = function(attr, label, cls) { return '<button type="button" class="btn ' + (cls || 'btn-outline') + ' btn-sm" ' + attr + '>' + esc(label) + '</button>'; };
+    return '<div class="me-actions">' +
+      (playerProfileEditMode ? '' : b('data-me="edit"', uiText('profile.editBtn'), 'btn-cyan')) +
+      b('data-route="inbox"', uiText('nav.inbox')) +
+      (isAdmin ? b('data-route="admin"', uiText('nav.admin')) + b('data-me="editmode"', document.getElementById('editModeBtn').textContent) : '') +
+      b('data-me="logout"', uiText('nav.logout')) + '</div>';
+  }
+  document.getElementById('playerContent').addEventListener('click', function(e) {
+    var b = e.target.closest('[data-me]');
+    if (!b || !currentUser) return;
+    if (b.dataset.me === 'edit') { playerProfileEditMode = true; lastViewedPlayerUid = currentUser.uid; showPlayer(currentUser.uid); }
+    else document.getElementById(b.dataset.me === 'logout' ? 'logoutBtn' : 'editModeBtn').click();
+  });
+
   function showPlayer(uid, fetched) {
     var el = document.getElementById('playerContent');
     var player = findPlayer(uid);
@@ -14745,12 +14817,13 @@ var CLUBS = [
       return;
     }
     if (!player) {
-      el.innerHTML = '<p class="empty-note">Player not found.</p>';
+      el.innerHTML = '<p class="empty-note">Player not found.</p>' + meActionsHtml(uid);
       setView('player');
       return;
     }
     renderPlayerProfile(player);
     setView('player');
+    paintUnread();
     var rankingEl = document.getElementById('playerStatRanking');
     if (rankingEl) {
       var points = findRankingPointsForPlayer(player.name);
@@ -19201,7 +19274,7 @@ var CLUBS = [
      REGISTER
      ================================================================== */
   var registerContent = document.getElementById('registerContent');
-  var JERSEY_SIZE_OPTIONS = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'].map(function(s) {
+  var JERSEY_SIZE_OPTIONS = '<option value="">–</option>' + ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'].map(function(s) {
     return '<option value="' + s + '">' + s + '</option>';
   }).join('');
 
@@ -19712,7 +19785,7 @@ var CLUBS = [
 
     el.innerHTML =
       '<button class="back-btn" data-route="inbox">' + uiEdit('conversation.backLink') + '</button>' +
-      '<div class="register-head"><span class="eyebrow mono">' + esc(convo.tournamentName) + '</span><h1>' + esc(otherName) + '</h1></div>' +
+      '<div class="register-head"><span class="eyebrow mono">' + esc(convo.tournamentName) + '</span><h1>' + (findPlayer(otherUid) ? '<a class="convo-name" href="#/player/' + esc(otherUid) + '">' + esc(otherName) + '<span aria-hidden="true"> ›</span></a>' : esc(otherName)) + '</h1></div>' +
       requestHtml +
       '<div class="conversation-messages" id="convoMessages"><p class="empty-note">…</p></div>' +
       '<form id="convoSendForm" class="conversation-send"><input id="convoInput" autocomplete="off" placeholder="' + esc(uiText('conversation.messagePlaceholder')) + '" required><button type="submit" class="btn btn-cyan">' + uiEdit('conversation.sendBtn') + '</button></form>';
@@ -19754,6 +19827,7 @@ var CLUBS = [
     registerContent.innerHTML =
       '<div class="register-head"><span class="eyebrow mono">' + esc(t.name) + ' · ' + t.dateLabel + ' · ' + esc(divisionLabel(competition)) + '</span><h1>' + uiEdit('register.heading') + '</h1></div>' +
       '<form id="regForm">' +
+        '<h2 class="reg-part">' + esc(uiText('register.youHeading')) + '</h2>' +
         '<div class="form-row">' +
           '<div class="form-group"><label>' + uiEdit('register.firstNameLabel') + '</label><input id="rFirstName" autocomplete="given-name" required></div>' +
           '<div class="form-group"><label>' + uiEdit('register.lastNameLabel') + '</label><input id="rLastName" autocomplete="family-name" required></div>' +
@@ -19762,15 +19836,7 @@ var CLUBS = [
           '<div class="form-group"><label>' + uiEdit('register.emailLabel') + '</label><input type="email" id="rEmail" autocomplete="email" spellcheck="false" required></div>' +
           '<div class="form-group"><label>' + uiEdit('register.phoneLabel') + '</label><input type="tel" id="rPhone" autocomplete="tel" required></div>' +
         '</div>' +
-        '<div class="form-group combo-group">' +
-          '<label>' + uiEdit('register.partnerLabel') + '</label>' +
-          '<input id="rPartner" autocomplete="off" required placeholder="' + esc(uiText('register.partnerPlaceholder')) + '">' +
-          '<div id="partnerDropdown" class="combo-dropdown" hidden></div>' +
-          '<input type="hidden" id="rPartnerUid">' +
-        '</div>' +
-        '<div class="form-group"><label for="rPartnerRegion">' + uiEdit('register.regionLabel') + '</label><select id="rPartnerRegion" required>' +
-          '<option value="">' + esc(uiText('register.regionChoose')) + '</option><option value="europe">' + esc(uiText('register.regionEurope')) + '</option><option value="outside">' + esc(uiText('register.regionOutside')) + '</option>' +
-        '</select></div>' +
+        '<div class="form-group" id="rMyClub"></div>' +
         '<div class="form-row">' +
           '<div class="form-group"><label>' + uiEdit('register.jerseyFitLabel') + '</label><select id="rJerseyFit" required>' +
             '<option value="Men">Men</option><option value="Women">Women</option>' +
@@ -19780,6 +19846,18 @@ var CLUBS = [
           '</select></div>' +
         '</div>' +
         '<div class="form-group"><label>' + uiEdit('register.jerseyNameLabel') + '</label><input id="rJerseyName" required placeholder="' + esc(uiText('register.jerseyNamePlaceholder')) + '"></div>' +
+        (hasFeeOptions(t) && t.feePer === 'person' ? optionSelectHtml(t, 'rOption', uiText('register.optionMine')) : '') +
+        '<h2 class="reg-part">' + esc(uiText('register.partnerHeading')) + '</h2>' +
+        '<div class="form-group combo-group">' +
+          '<label>' + uiEdit('register.partnerLabel') + '</label>' +
+          '<input id="rPartner" autocomplete="off" aria-describedby="rPartnerNote" required placeholder="' + esc(uiText('register.partnerPlaceholder')) + '">' +
+          '<div id="partnerDropdown" class="combo-dropdown" hidden></div>' +
+          '<input type="hidden" id="rPartnerUid">' +
+          '<p class="kit-note" id="rPartnerNote">' + esc(uiText('register.partnerAccount')) + '</p>' +
+        '</div>' +
+        '<div class="form-group"><label for="rPartnerRegion">' + uiEdit('register.regionLabel') + '</label><select id="rPartnerRegion" required>' +
+          '<option value="">' + esc(uiText('register.regionChoose')) + '</option><option value="europe">' + esc(uiText('register.regionEurope')) + '</option><option value="outside">' + esc(uiText('register.regionOutside')) + '</option>' +
+        '</select></div>' +
         '<div class="form-row">' +
           '<div class="form-group"><label>' + uiEdit('register.partnerJerseyFitLabel') + '</label><select id="rPartnerJerseyFit" required>' +
             '<option value="Men">Men</option><option value="Women">Women</option>' +
@@ -19789,10 +19867,12 @@ var CLUBS = [
           '</select></div>' +
         '</div>' +
         '<div class="form-group"><label>' + uiEdit('register.partnerJerseyNameLabel') + '</label><input id="rPartnerJerseyName" required placeholder="' + esc(uiText('register.jerseyNamePlaceholder')) + '"></div>' +
+        (hasFeeOptions(t) && t.feePer === 'person' ? optionSelectHtml(t, 'rPartnerOption', uiText('register.optionPartner')) : '') +
         // clubs come from the home clubs (profiles): at 500/1000 the team picks
         // one of the two, at 100 each player plays for their own
         '<div class="form-group" id="rClubChoice"></div>' +
-        optionFieldsHtml(t) +
+        (hasFeeOptions(t) && t.feePer !== 'person' ? optionSelectHtml(t, 'rOption', uiText('register.optionTeam')) : '') +
+        (hasFeeOptions(t) ? '<p class="reg-total" id="rOptionTotal" aria-live="polite"></p>' : '') +
         regOptionsHtml(t, true, true) +
         '<label class="checkbox-row"><input type="checkbox" id="rBusinessToggle"><span>' + uiEdit('register.businessToggle') + '</span></label>' +
         '<div id="rBusinessFields" class="form-row" hidden>' +
@@ -19861,20 +19941,57 @@ var CLUBS = [
       var mine = homeClubOf(currentUser && currentUser.uid), theirs = partnerOutside() ? '' : homeClubOf(document.getElementById('rPartnerUid').value.trim());
       var differ = theirs && mine && clubKeyOf(theirs) !== clubKeyOf(mine);
       var line = function(name) { var c = findClub(name); return '<span class="standings-team">' + clubAvatarHtml(c) + '<span>' + esc(clubDisplayName(name)) + '</span></span>'; };
-      var html = '<label>' + esc(uiText('register.clubLabel')) + '</label>';
-      if (!mine) {
-        html += '<p class="form-error" style="text-align:left">' + esc(uiText('register.noHomeClub')) + ' <a href="#/player/' + esc(currentUser.uid) + '">' + esc(uiText('register.toProfile')) + '</a></p>';
-      } else if (t.tier === 100 && differ) {
-        html += '<div class="club-fixed">' + line(mine) + '<span class="club-sep">/</span>' + line(theirs) + '</div><p class="kit-note">' + esc(uiText('register.clubs100')) + '</p>';
+      var html = '';
+      if (t.tier === 100 && differ) {
+        html = '<div class="club-fixed">' + line(mine) + '<span class="club-sep">/</span>' + line(theirs) + '</div><p class="kit-note">' + esc(uiText('register.clubs100')) + '</p>';
       } else if (differ) {
-        html += '<div class="club-pick">' + [mine, theirs].map(function(c, i) {
+        html = '<div class="club-pick">' + [mine, theirs].map(function(c, i) {
           return '<label class="checkbox-row club-pick-opt"><input type="radio" name="rClubPick" value="' + esc(c) + '"' + (i ? '' : ' checked') + '>' + line(c) + '</label>';
         }).join('') + '</div><p class="kit-note">' + esc(uiText('register.clubsOne')) + '</p>';
-      } else {
-        html += '<div class="club-fixed">' + line(mine) + '</div>';
       }
+      if (html) html = '<label>' + esc(uiText('register.clubLabel')) + '</label>' + html;
       box.innerHTML = html;
     }
+    // Your own home club: shown when the profile has one, otherwise picked right
+    // here and saved to the profile, so nobody has to leave the form for it.
+    function renderMyClub(note) {
+      var box = document.getElementById('rMyClub');
+      if (!box || !currentUser) return;
+      var mine = homeClubOf(currentUser.uid);
+      if (mine) {
+        box.className = 'form-group';
+        box.innerHTML = '<label>' + esc(uiText('register.homeClubPick')) + '</label><div class="club-fixed"><span class="standings-team">' + clubAvatarHtml(findClub(mine)) + '<span>' + esc(clubDisplayName(mine)) + '</span></span></div>' +
+          (note ? '<p class="kit-note" role="status">' + esc(note) + '</p>' : '');
+        return;
+      }
+      box.className = 'form-group combo-group';
+      box.innerHTML = '<label for="rMyClubSearch">' + esc(uiText('register.homeClubPick')) + '</label>' +
+        '<input id="rMyClubSearch" type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(uiText('register.homeClubSearch')) + '" aria-describedby="rMyClubHint">' +
+        '<div class="combo-dropdown reg-club-list" id="rMyClubList" hidden></div><p class="kit-note" id="rMyClubHint">' + esc(uiText('register.homeClubHint')) + '</p>';
+      var inp = document.getElementById('rMyClubSearch'), list = document.getElementById('rMyClubList');
+      var show = function() {
+        var q = inp.value.trim().toLowerCase();
+        var hits = CLUBS.filter(function(c) { return !q || c.name.toLowerCase().indexOf(q) !== -1; }).sort(function(a, b) { return a.name.localeCompare(b.name); });
+        list.innerHTML = hits.map(function(c) { return '<button type="button" class="combo-item" data-club="' + esc(c.name) + '">' + clubAvatarHtml(c) + '<span>' + esc(c.name) + '</span></button>'; }).join('');
+        list.hidden = !hits.length;
+      };
+      inp.addEventListener('focus', show);
+      inp.addEventListener('input', show);
+      list.addEventListener('click', function(e) {
+        var b = e.target.closest('[data-club]');
+        if (!b) return;
+        if (!findPlayer(currentUser.uid)) playersDirectory.push({ uid: currentUser.uid, name: currentUser.name || '' });
+        list.hidden = true;
+        document.getElementById('regError').textContent = '';
+        savePlayerField(currentUser.uid, 'homeClub', b.dataset.club).then(function() {
+          renderMyClub(uiText('register.homeClubSaved')); renderClubChoice();
+        }).catch(function(err) {
+          var me = findPlayer(currentUser.uid); if (me) me.homeClub = null;
+          document.getElementById('rMyClubHint').textContent = uiFormat('register.errOther', { why: String((err && err.message) || err) });
+        });
+      });
+    }
+    renderMyClub();
     renderClubChoice();
     regionSel.addEventListener('change', renderClubChoice);
     ['rOption', 'rPartnerOption'].forEach(function(id) {
@@ -19982,7 +20099,8 @@ var CLUBS = [
       var vatNumber = isBusiness ? document.getElementById('rVatNumber').value.trim() : '';
 
       if (!firstName || !lastName || !email || !phone || !partner || !club || !consent || !rulesAccepted || !termsAccepted || !jerseyName || !partnerJerseyName || (isBusiness && (!companyName || !vatNumber))) {
-        err.textContent = !club ? uiText('register.noHomeClub') : 'Please fill in all required fields.';
+        err.textContent = !club ? uiText('register.homeClubMissing') : 'Please fill in all required fields.';
+        if (!club) { var cs = document.getElementById('rMyClubSearch'); if (cs) { cs.scrollIntoView({ block: 'center' }); cs.focus(); } }
         return;
       }
 
