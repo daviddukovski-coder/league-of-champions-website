@@ -8409,7 +8409,7 @@ var CLUBS = [
     var sponsor = sp.logo || sp.name
       ? (sp.url ? '<a class="cp-sponsor" href="' + esc(sp.url) + '" target="_blank" rel="noopener">' + sponsorInner + '</a>' : '<div class="cp-sponsor">' + sponsorInner + '</div>')
       : '';
-    var photo = n.image ? '<figure class="cp-photo"><img src="' + esc(n.image) + '" alt="' + esc(stripFlags(n.caption || '')) + '" loading="lazy" draggable="false">' +
+    var photo = n.image ? '<figure class="cp-photo"><img src="' + esc(n.image) + '" alt="' + esc(stripFlags(n.caption || '')) + '" loading="lazy" draggable="false" onload="var r=this.naturalWidth/this.naturalHeight;if(r>4/3&&r<1.9)this.style.aspectRatio=r">' +
         (n.caption ? '<figcaption>' + esc(stripFlags(n.caption)) + '</figcaption>' : '') + '</figure>'
       : '<div class="admin-only"><figure class="cp-photo is-empty">' + esc(uiText('news.photoSlot')) + '</figure></div>';
     return '<article class="cp-page' + (i === newsPage ? ' is-current' : '') + '" data-cp-page="' + i + '" aria-roledescription="' + esc(uiText('news.pageWord')) + '" aria-label="' + esc(pageOf) + '"' + (i === newsPage ? '' : ' aria-hidden="true"') + '>' +
