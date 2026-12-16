@@ -12650,7 +12650,7 @@ var CLUBS = [
           '<div class="player-row-actions">' +
             '<span class="roster-points-badge" title="Combined ranking points">' + points + ' pts</span>' +
             '<span class="status ' + statusClass + '">' + statusLabel + '</span>' +
-            (isAdmin && p.options ? '<span class="reg-option-note admin-only">' + esc(p.options) + '</span>' : '') +
+            (isAdmin && p.options ? '<span class="reg-option-note admin-only">' + esc(String(p.options).replace(/\u201a\u00c7\u00ac/g, '\u20ac')) + '</span>' : '') +
             (p.status !== 'paid' ?
               '<select class="reg-payment-method admin-only-inline" data-payment-method-for="' + esc(p.id) + '">' +
                 '<option value="cash">Cash</option>' +

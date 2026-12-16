@@ -138,7 +138,7 @@ function mailBugReport_(body) {
     String(body.text || '').slice(0, 2000) + '\n\n' +
     'Page: ' + line(body.page, 500) + '\n' +
     'From: ' + line(body.who, 200) + '\n\n' +
-    'Review it under Admin → Bug reports' + (site ? ': ' + site + '#/admin' : '') + '\n' +
+    'Review it under Admin \u2192 Bug reports' + (site ? ': ' + site + '#/admin' : '') + '\n' +
     '(report ' + line(body.id, 60) + ')');
   return { ok: true };
 }
@@ -262,9 +262,9 @@ function regOptionsText_(cfg, body) {
     var o = x[0] && cfg.feeOptions.filter(function(f) { return f.label === x[0]; })[0];
     if (!o) return;
     total += Number(o.price) || 0;
-    parts.push(x[1] + ': ' + o.label + ' (€' + o.price + ')');
+    parts.push(x[1] + ': ' + o.label + ' (\u20ac' + o.price + ')');
   });
-  return parts.length ? parts.join(' / ') + ' = €' + total : '';
+  return parts.length ? parts.join(' / ') + ' = \u20ac' + total : '';
 }
 
 function registerTeam_(body, user) {
@@ -388,7 +388,7 @@ function createCheckout_(body) {
     'success_url': successUrl,
     'cancel_url': cancelUrl,
     'line_items[0][price_data][currency]': 'eur',
-    'line_items[0][price_data][product_data][name]': 'Entry fee – ' + cfg.name,
+    'line_items[0][price_data][product_data][name]': 'Entry fee \u2013 ' + cfg.name,
     'line_items[0][price_data][unit_amount]': cfg.feeCents,
     'line_items[0][quantity]': 1,
     'metadata[registrationId]': body.id,
