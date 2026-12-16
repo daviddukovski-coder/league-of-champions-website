@@ -65,6 +65,8 @@ Danach prüfen, dass die Seite live ist:
 Falls etwas nicht stimmt: die Sicherung aus Punkt 2 wieder einfügen und Claude Bescheid geben.
 
 ## Schritt 5 – Storage-Regeln
+
+> Seit 17.12.2026 nicht mehr nötig: Fotos liegen in Firestore (`players/{uid}/photos`, `content/media-…`), Firebase Storage wird nicht mehr benutzt.
 1. Öffne: https://console.firebase.google.com/project/league-of-champions-website/storage
 2. Oben den Reiter **„Regeln“ (Rules)**.
 3. Aktuellen Text sichern, durch den Inhalt von `storage.rules` ersetzen → **Veröffentlichen**.

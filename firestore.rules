@@ -53,6 +53,18 @@ service cloud.firestore {
         && (!('fcmTokens' in request.resource.data) || request.resource.data.fcmTokens == resource.data.get('fcmTokens', null));
       allow delete: if isMe(uid) || isAdmin();
 
+      // the player's photos (made small by the website): public to look at,
+      // only the player (or the admin) can change them
+      match /photos/{kind} {
+        allow get: if true;
+        allow create, update: if (isMe(uid) || isAdmin())
+          && kind in ['photo', 'photo_s', 'portrait', 'portrait_s']
+          && request.resource.data.keys().hasOnly(['type', 'data', 'at'])
+          && request.resource.data.type in ['image/jpeg', 'image/png', 'image/webp']
+          && str(request.resource.data.data, 600000);
+        allow delete: if isMe(uid) || isAdmin();
+      }
+
       // private: contact details, full birth date, push tokens
       match /private/{doc} {
         allow read, write: if isMe(uid) || isAdmin();
