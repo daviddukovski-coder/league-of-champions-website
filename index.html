@@ -5292,7 +5292,7 @@ var CLUBS = [
       if (letter === 'L') return '<span class="loss">L</span>';
       return '<span class="pending">–</span>';
     }
-    return '<table class="standings-table"><thead><tr><th>Place</th><th>Team</th><th>Record</th></tr></thead><tbody>' +
+    return '<table class="standings-table"><thead><tr><th>' + esc(term('Place')) + '</th><th>' + esc(term('Team')) + '</th><th>' + esc(term('Record')) + '</th></tr></thead><tbody>' +
       rows.map(function(r) {
         var team = findBracketTeam(bracket, r.teamId);
         return '<tr><td>' + (r.placement ? '<span class="pool-placement">' + r.placement + '</span>' : '–') + '</td>' +
@@ -7401,6 +7401,59 @@ var CLUBS = [
     }
   };
 
+  /* Fixed words of the profile, ranking and live pages in every language.
+     term('Age') -> 'Alter'. Unknown words stay as they are (English).
+     termName() also translates names typed by the admin when they follow the
+     usual pattern ("Group A", "Round of 16", "Qualification Final", …). */
+  var TERMS = {"de":{"Age":"Alter","Height":"Größe","Birthplace":"Geburtsort","City, Country":"Stadt, Land","Home Club":"Heimverein","Main Club":"Hauptverein","Second Club":"Zweiter Verein","Where I live":"Wo ich lebe","Europe":"Europa","Outside Europe":"Außerhalb Europas","Ranking Points":"Ranglistenpunkte","Tournaments Played":"Gespielte Turniere","Won Games":"Gewonnene Spiele","Lost Games":"Verlorene Spiele","Clubs Represented":"Vereine","Create player card":"Spielerkarte erstellen","Copy profile link":"Profil-Link kopieren","Save":"Speichern","Cancel":"Abbrechen","Done editing":"Fertig","Adjust framing":"Ausschnitt anpassen","Drag or use arrow keys":"Ziehen oder Pfeiltasten benutzen","Zoom":"Zoom","Unnamed player":"Spieler ohne Namen","Player not found.":"Spieler nicht gefunden.","Uploading …":"Wird hochgeladen …","Creating card…":"Karte wird erstellt …","Player card":"Spielerkarte","Download PNG":"PNG herunterladen","Share":"Teilen","Close":"Schließen","Stages":"Turnierphasen","Teams":"Teams","Matches":"Spiele","{a}/{b} played":"{a}/{b} gespielt","Team":"Team","Sets":"Sätze","Points":"Punkte","Place":"Platz","Record":"Bilanz","Status":"Status","Rank":"Platz","Player":"Spieler","Club":"Verein","Champion":"Sieger","Final":"Finale","Finals":"Finalrunde","Semifinal":"Halbfinale","Semifinals":"Halbfinale","Quarterfinal":"Viertelfinale","Quarterfinals":"Viertelfinale","Round of {n}":"Runde der letzten {n}","3rd Place":"Platz 3","3rd Place Match":"Spiel um Platz 3","2nd vs 3rd":"2. gegen 3.","Group {x}":"Gruppe {x}","Group":"Gruppe","Knockout":"K.-o.-Runde","Bracket":"Turnierbaum","Swiss":"Schweizer System","Double Elim":"Doppel-K.-o.","Qualification":"Quali","Round of 16":"Achtelfinale","Round of 32":"Sechzehntelfinale"},"es":{"Age":"Edad","Height":"Altura","Birthplace":"Lugar de nacimiento","City, Country":"Ciudad, país","Home Club":"Club de origen","Main Club":"Club principal","Second Club":"Segundo club","Where I live":"Dónde vivo","Europe":"Europa","Outside Europe":"Fuera de Europa","Ranking Points":"Puntos de ranking","Tournaments Played":"Torneos jugados","Won Games":"Partidos ganados","Lost Games":"Partidos perdidos","Clubs Represented":"Clubes","Create player card":"Crear tarjeta de jugador","Copy profile link":"Copiar enlace del perfil","Save":"Guardar","Cancel":"Cancelar","Done editing":"Listo","Adjust framing":"Ajustar encuadre","Drag or use arrow keys":"Arrastra o usa las flechas","Zoom":"Zoom","Unnamed player":"Jugador sin nombre","Player not found.":"Jugador no encontrado.","Uploading …":"Subiendo …","Creating card…":"Creando tarjeta …","Player card":"Tarjeta de jugador","Download PNG":"Descargar PNG","Share":"Compartir","Close":"Cerrar","Stages":"Fases","Teams":"Equipos","Matches":"Partidos","{a}/{b} played":"{a}/{b} jugados","Team":"Equipo","Sets":"Sets","Points":"Puntos","Place":"Puesto","Record":"Balance","Status":"Estado","Rank":"Puesto","Player":"Jugador","Club":"Club","Champion":"Campeón","Final":"Final","Finals":"Fase final","Semifinal":"Semifinal","Semifinals":"Semifinales","Quarterfinal":"Cuartos de final","Quarterfinals":"Cuartos de final","Round of {n}":"Ronda de {n}","3rd Place":"Tercer puesto","3rd Place Match":"Partido por el tercer puesto","2nd vs 3rd":"2.º contra 3.º","Group {x}":"Grupo {x}","Group":"Grupo","Knockout":"Eliminatoria","Bracket":"Cuadro","Swiss":"Sistema suizo","Double Elim":"Doble eliminación","Qualification":"Clasificación","Round of 16":"Octavos de final","Round of 32":"Dieciseisavos de final"},"pt":{"Age":"Idade","Height":"Altura","Birthplace":"Local de nascimento","City, Country":"Cidade, país","Home Club":"Clube","Main Club":"Clube principal","Second Club":"Segundo clube","Where I live":"Onde vivo","Europe":"Europa","Outside Europe":"Fora da Europa","Ranking Points":"Pontos de ranking","Tournaments Played":"Torneios jogados","Won Games":"Jogos ganhos","Lost Games":"Jogos perdidos","Clubs Represented":"Clubes","Create player card":"Criar cartão de jogador","Copy profile link":"Copiar link do perfil","Save":"Guardar","Cancel":"Cancelar","Done editing":"Concluído","Adjust framing":"Ajustar enquadramento","Drag or use arrow keys":"Arrasta ou usa as setas","Zoom":"Zoom","Unnamed player":"Jogador sem nome","Player not found.":"Jogador não encontrado.","Uploading …":"A carregar …","Creating card…":"A criar cartão …","Player card":"Cartão de jogador","Download PNG":"Descarregar PNG","Share":"Partilhar","Close":"Fechar","Stages":"Fases","Teams":"Equipas","Matches":"Jogos","{a}/{b} played":"{a}/{b} jogados","Team":"Equipa","Sets":"Sets","Points":"Pontos","Place":"Lugar","Record":"Registo","Status":"Estado","Rank":"Posição","Player":"Jogador","Club":"Clube","Champion":"Campeão","Final":"Final","Finals":"Fase final","Semifinal":"Meia-final","Semifinals":"Meias-finais","Quarterfinal":"Quartos de final","Quarterfinals":"Quartos de final","Round of {n}":"Ronda de {n}","3rd Place":"3.º lugar","3rd Place Match":"Jogo do 3.º lugar","2nd vs 3rd":"2.º contra 3.º","Group {x}":"Grupo {x}","Group":"Grupo","Knockout":"Eliminatórias","Bracket":"Quadro","Swiss":"Sistema suíço","Double Elim":"Dupla eliminação","Qualification":"Qualificação","Round of 16":"Oitavos de final","Round of 32":"Dezasseisavos de final"},"da":{"Age":"Alder","Height":"Højde","Birthplace":"Fødested","City, Country":"By, land","Home Club":"Hjemmeklub","Main Club":"Hovedklub","Second Club":"Anden klub","Where I live":"Hvor jeg bor","Europe":"Europa","Outside Europe":"Uden for Europa","Ranking Points":"Ranglistepoint","Tournaments Played":"Spillede turneringer","Won Games":"Vundne kampe","Lost Games":"Tabte kampe","Clubs Represented":"Klubber","Create player card":"Lav spillerkort","Copy profile link":"Kopiér profillink","Save":"Gem","Cancel":"Annullér","Done editing":"Færdig","Adjust framing":"Justér beskæring","Drag or use arrow keys":"Træk eller brug piletasterne","Zoom":"Zoom","Unnamed player":"Spiller uden navn","Player not found.":"Spilleren blev ikke fundet.","Uploading …":"Uploader …","Creating card…":"Laver kort …","Player card":"Spillerkort","Download PNG":"Download PNG","Share":"Del","Close":"Luk","Stages":"Faser","Teams":"Hold","Matches":"Kampe","{a}/{b} played":"{a}/{b} spillet","Team":"Hold","Sets":"Sæt","Points":"Point","Place":"Plads","Record":"Resultater","Status":"Status","Rank":"Plads","Player":"Spiller","Club":"Klub","Champion":"Vinder","Final":"Finale","Finals":"Slutspil","Semifinal":"Semifinale","Semifinals":"Semifinaler","Quarterfinal":"Kvartfinale","Quarterfinals":"Kvartfinaler","Round of {n}":"Sidste {n}","3rd Place":"3. plads","3rd Place Match":"Kamp om 3. pladsen","2nd vs 3rd":"2. mod 3.","Group {x}":"Gruppe {x}","Group":"Gruppe","Knockout":"Knockout","Bracket":"Turneringstræ","Swiss":"Schweizersystem","Double Elim":"Dobbelt knockout","Qualification":"Kvalifikation","Round of 16":"Ottendedelsfinale","Round of 32":"1/16-finale"},"sv":{"Age":"Ålder","Height":"Längd","Birthplace":"Födelseort","City, Country":"Stad, land","Home Club":"Hemmaklubb","Main Club":"Huvudklubb","Second Club":"Andra klubb","Where I live":"Var jag bor","Europe":"Europa","Outside Europe":"Utanför Europa","Ranking Points":"Rankingpoäng","Tournaments Played":"Spelade turneringar","Won Games":"Vunna matcher","Lost Games":"Förlorade matcher","Clubs Represented":"Klubbar","Create player card":"Skapa spelarkort","Copy profile link":"Kopiera profillänk","Save":"Spara","Cancel":"Avbryt","Done editing":"Klar","Adjust framing":"Justera beskärning","Drag or use arrow keys":"Dra eller använd piltangenterna","Zoom":"Zoom","Unnamed player":"Spelare utan namn","Player not found.":"Spelaren hittades inte.","Uploading …":"Laddar upp …","Creating card…":"Skapar kort …","Player card":"Spelarkort","Download PNG":"Ladda ned PNG","Share":"Dela","Close":"Stäng","Stages":"Faser","Teams":"Lag","Matches":"Matcher","{a}/{b} played":"{a}/{b} spelade","Team":"Lag","Sets":"Set","Points":"Poäng","Place":"Plats","Record":"Resultat","Status":"Status","Rank":"Plats","Player":"Spelare","Club":"Klubb","Champion":"Mästare","Final":"Final","Finals":"Slutspel","Semifinal":"Semifinal","Semifinals":"Semifinaler","Quarterfinal":"Kvartsfinal","Quarterfinals":"Kvartsfinaler","Round of {n}":"Sista {n}","3rd Place":"Plats 3","3rd Place Match":"Match om plats 3","2nd vs 3rd":"2:a mot 3:a","Group {x}":"Grupp {x}","Group":"Grupp","Knockout":"Utslagning","Bracket":"Turneringsträd","Swiss":"Schweizersystem","Double Elim":"Dubbelutslagning","Qualification":"Kval","Round of 16":"Åttondelsfinal","Round of 32":"Sextondelsfinal"},"fi":{"Age":"Ikä","Height":"Pituus","Birthplace":"Syntymäpaikka","City, Country":"Kaupunki, maa","Home Club":"Kotiseura","Main Club":"Pääseura","Second Club":"Toinen seura","Where I live":"Asuinpaikka","Europe":"Eurooppa","Outside Europe":"Euroopan ulkopuolella","Ranking Points":"Rankingpisteet","Tournaments Played":"Pelatut turnaukset","Won Games":"Voitetut ottelut","Lost Games":"Hävityt ottelut","Clubs Represented":"Seurat","Create player card":"Luo pelaajakortti","Copy profile link":"Kopioi profiilin linkki","Save":"Tallenna","Cancel":"Peruuta","Done editing":"Valmis","Adjust framing":"Säädä rajausta","Drag or use arrow keys":"Vedä tai käytä nuolinäppäimiä","Zoom":"Zoomaus","Unnamed player":"Nimetön pelaaja","Player not found.":"Pelaajaa ei löytynyt.","Uploading …":"Ladataan …","Creating card…":"Luodaan korttia …","Player card":"Pelaajakortti","Download PNG":"Lataa PNG","Share":"Jaa","Close":"Sulje","Stages":"Vaiheet","Teams":"Joukkueet","Matches":"Ottelut","{a}/{b} played":"{a}/{b} pelattu","Team":"Joukkue","Sets":"Erät","Points":"Pisteet","Place":"Sija","Record":"Tulokset","Status":"Tila","Rank":"Sija","Player":"Pelaaja","Club":"Seura","Champion":"Mestari","Final":"Finaali","Finals":"Pudotuspelit","Semifinal":"Välierä","Semifinals":"Välierät","Quarterfinal":"Puolivälierä","Quarterfinals":"Puolivälierät","Round of {n}":"{n} parhaan kierros","3rd Place":"3. sija","3rd Place Match":"Pronssiottelu","2nd vs 3rd":"2. vastaan 3.","Group {x}":"Lohko {x}","Group":"Lohko","Knockout":"Pudotuspelit","Bracket":"Kaavio","Swiss":"Sveitsiläinen","Double Elim":"Tuplapudotus","Qualification":"Karsinta"},"it":{"Age":"Età","Height":"Altezza","Birthplace":"Luogo di nascita","City, Country":"Città, paese","Home Club":"Club di appartenenza","Main Club":"Club principale","Second Club":"Secondo club","Where I live":"Dove vivo","Europe":"Europa","Outside Europe":"Fuori dall'Europa","Ranking Points":"Punti ranking","Tournaments Played":"Tornei giocati","Won Games":"Partite vinte","Lost Games":"Partite perse","Clubs Represented":"Club","Create player card":"Crea card giocatore","Copy profile link":"Copia link del profilo","Save":"Salva","Cancel":"Annulla","Done editing":"Fatto","Adjust framing":"Regola inquadratura","Drag or use arrow keys":"Trascina o usa le frecce","Zoom":"Zoom","Unnamed player":"Giocatore senza nome","Player not found.":"Giocatore non trovato.","Uploading …":"Caricamento …","Creating card…":"Creazione card …","Player card":"Card giocatore","Download PNG":"Scarica PNG","Share":"Condividi","Close":"Chiudi","Stages":"Fasi","Teams":"Squadre","Matches":"Partite","{a}/{b} played":"{a}/{b} giocate","Team":"Squadra","Sets":"Set","Points":"Punti","Place":"Posto","Record":"Bilancio","Status":"Stato","Rank":"Pos.","Player":"Giocatore","Club":"Club","Champion":"Campione","Final":"Finale","Finals":"Fase finale","Semifinal":"Semifinale","Semifinals":"Semifinali","Quarterfinal":"Quarti di finale","Quarterfinals":"Quarti di finale","Round of {n}":"Turno a {n}","3rd Place":"3º posto","3rd Place Match":"Finale 3º posto","2nd vs 3rd":"2ª contro 3ª","Group {x}":"Girone {x}","Group":"Girone","Knockout":"Eliminazione diretta","Bracket":"Tabellone","Swiss":"Sistema svizzero","Double Elim":"Doppia eliminazione","Qualification":"Qualificazione","Round of 16":"Ottavi di finale","Round of 32":"Sedicesimi di finale"},"fr":{"Age":"Âge","Height":"Taille","Birthplace":"Lieu de naissance","City, Country":"Ville, pays","Home Club":"Club","Main Club":"Club principal","Second Club":"Second club","Where I live":"Où je vis","Europe":"Europe","Outside Europe":"Hors d'Europe","Ranking Points":"Points au classement","Tournaments Played":"Tournois joués","Won Games":"Matchs gagnés","Lost Games":"Matchs perdus","Clubs Represented":"Clubs","Create player card":"Créer la carte joueur","Copy profile link":"Copier le lien du profil","Save":"Enregistrer","Cancel":"Annuler","Done editing":"Terminé","Adjust framing":"Ajuster le cadrage","Drag or use arrow keys":"Fais glisser ou utilise les flèches","Zoom":"Zoom","Unnamed player":"Joueur sans nom","Player not found.":"Joueur introuvable.","Uploading …":"Envoi …","Creating card…":"Création de la carte …","Player card":"Carte joueur","Download PNG":"Télécharger le PNG","Share":"Partager","Close":"Fermer","Stages":"Phases","Teams":"Équipes","Matches":"Matchs","{a}/{b} played":"{a}/{b} joués","Team":"Équipe","Sets":"Sets","Points":"Points","Place":"Place","Record":"Bilan","Status":"Statut","Rank":"Rang","Player":"Joueur","Club":"Club","Champion":"Champion","Final":"Finale","Finals":"Phase finale","Semifinal":"Demi-finale","Semifinals":"Demi-finales","Quarterfinal":"Quart de finale","Quarterfinals":"Quarts de finale","Round of {n}":"Tour à {n}","3rd Place":"3e place","3rd Place Match":"Match pour la 3e place","2nd vs 3rd":"2e contre 3e","Group {x}":"Groupe {x}","Group":"Groupe","Knockout":"Élimination directe","Bracket":"Tableau","Swiss":"Système suisse","Double Elim":"Double élimination","Qualification":"Qualifications","Round of 16":"Huitièmes de finale","Round of 32":"Seizièmes de finale"},"hr":{"Age":"Dob","Height":"Visina","Birthplace":"Mjesto rođenja","City, Country":"Grad, država","Home Club":"Matični klub","Main Club":"Glavni klub","Second Club":"Drugi klub","Where I live":"Gdje živim","Europe":"Europa","Outside Europe":"Izvan Europe","Ranking Points":"Bodovi na ljestvici","Tournaments Played":"Odigrani turniri","Won Games":"Pobjede","Lost Games":"Porazi","Clubs Represented":"Klubovi","Create player card":"Izradi igračku karticu","Copy profile link":"Kopiraj poveznicu profila","Save":"Spremi","Cancel":"Odustani","Done editing":"Gotovo","Adjust framing":"Prilagodi kadar","Drag or use arrow keys":"Povuci ili koristi strelice","Zoom":"Zum","Unnamed player":"Igrač bez imena","Player not found.":"Igrač nije pronađen.","Uploading …":"Učitavanje …","Creating card…":"Izrada kartice …","Player card":"Igračka kartica","Download PNG":"Preuzmi PNG","Share":"Podijeli","Close":"Zatvori","Stages":"Faze","Teams":"Timovi","Matches":"Utakmice","{a}/{b} played":"{a}/{b} odigrano","Team":"Tim","Sets":"Setovi","Points":"Bodovi","Place":"Mjesto","Record":"Omjer","Status":"Status","Rank":"Mjesto","Player":"Igrač","Club":"Klub","Champion":"Prvak","Final":"Finale","Finals":"Završnica","Semifinal":"Polufinale","Semifinals":"Polufinale","Quarterfinal":"Četvrtfinale","Quarterfinals":"Četvrtfinale","Round of {n}":"Krug {n}","3rd Place":"3. mjesto","3rd Place Match":"Utakmica za 3. mjesto","2nd vs 3rd":"2. protiv 3.","Group {x}":"Skupina {x}","Group":"Skupina","Knockout":"Eliminacije","Bracket":"Ždrijeb","Swiss":"Švicarski sustav","Double Elim":"Dvostruka eliminacija","Qualification":"Kvalifikacije","Round of 16":"Osmina finala","Round of 32":"Šesnaestina finala"},"el":{"Age":"Ηλικία","Height":"Ύψος","Birthplace":"Τόπος γέννησης","City, Country":"Πόλη, χώρα","Home Club":"Σύλλογος","Main Club":"Κύριος σύλλογος","Second Club":"Δεύτερος σύλλογος","Where I live":"Πού μένω","Europe":"Ευρώπη","Outside Europe":"Εκτός Ευρώπης","Ranking Points":"Βαθμοί κατάταξης","Tournaments Played":"Τουρνουά","Won Games":"Νίκες","Lost Games":"Ήττες","Clubs Represented":"Σύλλογοι","Create player card":"Δημιουργία κάρτας παίκτη","Copy profile link":"Αντιγραφή συνδέσμου προφίλ","Save":"Αποθήκευση","Cancel":"Ακύρωση","Done editing":"Τέλος","Adjust framing":"Προσαρμογή κάδρου","Drag or use arrow keys":"Σύρε ή χρησιμοποίησε τα βέλη","Zoom":"Ζουμ","Unnamed player":"Παίκτης χωρίς όνομα","Player not found.":"Ο παίκτης δεν βρέθηκε.","Uploading …":"Μεταφόρτωση …","Creating card…":"Δημιουργία κάρτας …","Player card":"Κάρτα παίκτη","Download PNG":"Λήψη PNG","Share":"Κοινοποίηση","Close":"Κλείσιμο","Stages":"Φάσεις","Teams":"Ομάδες","Matches":"Αγώνες","{a}/{b} played":"{a}/{b} ολοκληρώθηκαν","Team":"Ομάδα","Sets":"Σετ","Points":"Πόντοι","Place":"Θέση","Record":"Απολογισμός","Status":"Κατάσταση","Rank":"Θέση","Player":"Παίκτης","Club":"Σύλλογος","Champion":"Πρωταθλητής","Final":"Τελικός","Finals":"Τελική φάση","Semifinal":"Ημιτελικός","Semifinals":"Ημιτελικοί","Quarterfinal":"Προημιτελικός","Quarterfinals":"Προημιτελικοί","Round of {n}":"Φάση των {n}","3rd Place":"3η θέση","3rd Place Match":"Μικρός τελικός","2nd vs 3rd":"2ος με 3ο","Group {x}":"Όμιλος {x}","Group":"Όμιλος","Knockout":"Νοκ άουτ","Bracket":"Δέντρο","Swiss":"Ελβετικό σύστημα","Double Elim":"Διπλός αποκλεισμός","Qualification":"Προκριματικά"},"tr":{"Age":"Yaş","Height":"Boy","Birthplace":"Doğum yeri","City, Country":"Şehir, ülke","Home Club":"Kulübü","Main Club":"Ana kulüp","Second Club":"İkinci kulüp","Where I live":"Yaşadığım yer","Europe":"Avrupa","Outside Europe":"Avrupa dışında","Ranking Points":"Sıralama puanı","Tournaments Played":"Oynanan turnuvalar","Won Games":"Kazanılan maçlar","Lost Games":"Kaybedilen maçlar","Clubs Represented":"Kulüpler","Create player card":"Oyuncu kartı oluştur","Copy profile link":"Profil bağlantısını kopyala","Save":"Kaydet","Cancel":"İptal","Done editing":"Bitti","Adjust framing":"Kadrajı ayarla","Drag or use arrow keys":"Sürükle veya ok tuşlarını kullan","Zoom":"Yakınlaştır","Unnamed player":"İsimsiz oyuncu","Player not found.":"Oyuncu bulunamadı.","Uploading …":"Yükleniyor …","Creating card…":"Kart oluşturuluyor …","Player card":"Oyuncu kartı","Download PNG":"PNG indir","Share":"Paylaş","Close":"Kapat","Stages":"Aşamalar","Teams":"Takımlar","Matches":"Maçlar","{a}/{b} played":"{a}/{b} oynandı","Team":"Takım","Sets":"Setler","Points":"Puan","Place":"Sıra","Record":"Sonuçlar","Status":"Durum","Rank":"Sıra","Player":"Oyuncu","Club":"Kulüp","Champion":"Şampiyon","Final":"Final","Finals":"Final turu","Semifinal":"Yarı final","Semifinals":"Yarı finaller","Quarterfinal":"Çeyrek final","Quarterfinals":"Çeyrek finaller","Round of {n}":"Son {n}","3rd Place":"Üçüncülük","3rd Place Match":"Üçüncülük maçı","2nd vs 3rd":"2. ile 3.","Group {x}":"Grup {x}","Group":"Grup","Knockout":"Eleme","Bracket":"Ağaç","Swiss":"İsviçre sistemi","Double Elim":"Çift eleme","Qualification":"Eleme"},"no":{"Age":"Alder","Height":"Høyde","Birthplace":"Fødested","City, Country":"By, land","Home Club":"Hjemmeklubb","Main Club":"Hovedklubb","Second Club":"Andre klubb","Where I live":"Hvor jeg bor","Europe":"Europa","Outside Europe":"Utenfor Europa","Ranking Points":"Rankingpoeng","Tournaments Played":"Spilte turneringer","Won Games":"Vunne kamper","Lost Games":"Tapte kamper","Clubs Represented":"Klubber","Create player card":"Lag spillerkort","Copy profile link":"Kopier profillenke","Save":"Lagre","Cancel":"Avbryt","Done editing":"Ferdig","Adjust framing":"Juster utsnitt","Drag or use arrow keys":"Dra eller bruk piltastene","Zoom":"Zoom","Unnamed player":"Spiller uten navn","Player not found.":"Fant ikke spilleren.","Uploading …":"Laster opp …","Creating card…":"Lager kort …","Player card":"Spillerkort","Download PNG":"Last ned PNG","Share":"Del","Close":"Lukk","Stages":"Faser","Teams":"Lag","Matches":"Kamper","{a}/{b} played":"{a}/{b} spilt","Team":"Lag","Sets":"Sett","Points":"Poeng","Place":"Plass","Record":"Resultater","Status":"Status","Rank":"Plass","Player":"Spiller","Club":"Klubb","Champion":"Vinner","Final":"Finale","Finals":"Sluttspill","Semifinal":"Semifinale","Semifinals":"Semifinaler","Quarterfinal":"Kvartfinale","Quarterfinals":"Kvartfinaler","Round of {n}":"Siste {n}","3rd Place":"3. plass","3rd Place Match":"Kamp om 3. plass","2nd vs 3rd":"2. mot 3.","Group {x}":"Gruppe {x}","Group":"Gruppe","Knockout":"Utslag","Bracket":"Turneringstre","Swiss":"Sveitsisk system","Double Elim":"Dobbelt utslag","Qualification":"Kvalik","Round of 16":"Åttedelsfinale","Round of 32":"Sekstendelsfinale"}};
+  function term(en, vars) {
+    var t = (TERMS[currentLang] && TERMS[currentLang][en]) || en;
+    if (vars) Object.keys(vars).forEach(function(k) { t = t.split('{' + k + '}').join(vars[k]); });
+    return t;
+  }
+  function termName(name) {
+    name = String(name || '');
+    if (currentLang === 'en' || !TERMS[currentLang]) return name;
+    if (TERMS[currentLang][name]) return TERMS[currentLang][name];
+    var m = /^Qualification (.+)$/.exec(name);
+    if (m) return term('Qualification') + ' · ' + termName(m[1]);
+    if ((m = /^Round of (\d+)$/.exec(name))) return term('Round of {n}', { n: m[1] });
+    if ((m = /^Group (\w{1,3})$/.exec(name))) return term('Group {x}', { x: m[1] });
+    if ((m = /^(.+) Teams$/.exec(name))) return m[1] + ' · ' + term('Teams');
+    return name;
+  }
+  // Dates of a tournament in the visitor's language. The admin types English
+  // ("Feb 6", "Jun 5–7", "Jul 31 – Aug 2"; deadline "January 24, 2027, 23:59");
+  // anything that does not follow that pattern is shown as typed.
+  var EN_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  function intlLang() { return currentLang === 'no' ? 'nb' : currentLang === 'en' ? 'en-GB' : currentLang; }
+  function monthIndex(word) { return EN_MONTHS.indexOf(String(word).slice(0, 3).toLowerCase()); }
+  function dateLabelText(t, withYear) {
+    var raw = t.dateLabel || '', year = (t.dateSort || '').slice(0, 4) || String(new Date().getFullYear());
+    var m = /^\s*([A-Za-z]{3,})\.?\s+(\d{1,2})(?:\s*[–-]\s*(?:([A-Za-z]{3,})\.?\s+)?(\d{1,2}))?\s*$/.exec(raw);
+    var plain = esc(raw) + (withYear ? ' ' + esc(year) : '');
+    if (!m || monthIndex(m[1]) < 0 || (m[3] && monthIndex(m[3]) < 0) || !window.Intl) return plain;
+    try {
+      var a = new Date(+year, monthIndex(m[1]), +m[2]), b = m[4] ? new Date(+year, m[3] ? monthIndex(m[3]) : monthIndex(m[1]), +m[4]) : null;
+      var opts = { day: 'numeric', month: 'short' };
+      if (withYear) opts.year = 'numeric';
+      var f = new Intl.DateTimeFormat(intlLang(), opts);
+      return esc(b && f.formatRange ? f.formatRange(a, b) : f.format(a));
+    } catch (e) { return plain; }
+  }
+  function parseDeadline(raw) {
+    var m = /^\s*([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?/.exec(raw || '');
+    if (m && monthIndex(m[1]) >= 0) return new Date(+m[3], monthIndex(m[1]), +m[2], m[4] ? +m[4] : 23, m[5] ? +m[5] : 59);
+    var d = raw ? new Date(raw) : null;
+    return d && !isNaN(d) ? d : null;
+  }
+  function deadlineText(raw) {
+    var d = parseDeadline(raw);
+    if (!d || !window.Intl) return esc(raw || '–');
+    try { return esc(new Intl.DateTimeFormat(intlLang(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d)); }
+    catch (e) { return esc(raw); }
+  }
+
   function uiText(key) {
     if (currentLang !== 'en' && TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key] != null) {
       return TRANSLATIONS[currentLang][key];
@@ -7949,7 +8002,7 @@ var CLUBS = [
       '<span class="hero-next-label">' + esc(uiText(pick.upcoming ? 'landing.nextEvent' : 'landing.lastEvent')) + '</span>' +
       '<span class="tier mono">LoC ' + esc(t.tier) + '</span>' +
       '<h2>' + esc(t.name) + '</h2>' +
-      '<p class="hero-next-meta">' + esc(t.dateLabel) + ' &nbsp;' + esc(t.city) + ', ' + esc(t.country) + '</p>' +
+      '<p class="hero-next-meta">' + dateLabelText(t) + ' &nbsp;' + esc(t.city) + ', ' + esc(t.country) + '</p>' +
       (showCountdown ? '<div class="countdown" id="heroCountdown" role="timer" aria-live="off"></div>' : '') +
       '<button class="btn btn-cyan btn-gradient btn-block" data-route="event/' + esc(t.id) + (pick.upcoming ? '' : '/live') + '">' + esc(uiText(pick.upcoming ? 'landing.details' : 'landing.results')) + '</button>' +
       // Tear-off stub of the ticket look ('ig' design only).
@@ -9885,7 +9938,7 @@ var CLUBS = [
       var bg = t.image ? ' style="background-image:linear-gradient(180deg,rgba(7,8,63,0.15),rgba(7,8,63,0.92)),url(\'' + esc(t.image) + '\')"' + (isFsPhoto(t.image) ? ' data-photo-bg="' + esc(t.image) + '"' : '') : '';
       return '<button class="tour-card' + (t.id === nextId ? ' is-next' : '') + (done ? ' is-done' : '') + '" data-route="event/' + esc(t.id) + '"' + bg + '>' +
         '<span class="tour-card-tier">' + esc(t.tier) + '</span>' +
-        '<span class="tour-card-date">' + esc(t.dateLabel) + '</span>' +
+        '<span class="tour-card-date">' + dateLabelText(t) + '</span>' +
         '<span class="tour-card-name">' + esc(t.name) + '</span>' +
         '<span class="tour-card-place">' + esc(t.city) + '</span>' +
         (t.id === nextId ? '<span class="tour-card-flag">' + esc(uiText('landing.nextEvent')) + '</span>' : '') +
@@ -9968,7 +10021,7 @@ var CLUBS = [
           var state = t.id === nextId ? 'is-next' : t.status === 'past' ? 'is-past' : 'is-future';
           return '<button type="button" role="listitem" class="fx-tl-stop ' + state + '" data-tl-index="' + i + '" data-tl-id="' + esc(t.id) + '">' +
             '<span class="fx-tl-dot" aria-hidden="true"></span>' +
-            '<span class="fx-tl-date">' + esc(t.dateLabel) + '</span>' +
+            '<span class="fx-tl-date">' + dateLabelText(t) + '</span>' +
             '<span class="fx-tl-city">' + esc(t.city) + '</span>' +
             '<span class="fx-tl-tier">LoC ' + esc(t.tier) + '</span></button>';
         }).join('') +
@@ -11018,7 +11071,7 @@ var CLUBS = [
         '<span class="tcard-watermark">' + esc(t.tier) + '</span>' +
         '<div class="tcard-top"><span class="tier mono">LoC ' + t.tier + '</span>' + statusBadge + '</div>' +
         '<h3>' + esc(t.name) + '</h3>' +
-        '<div class="tcard-meta mono"><span>' + t.dateLabel + '<span class="tcard-year"> ' + esc(year) + '</span></span><span>' + esc(t.city) + ', ' + esc(t.country) + '</span></div>' +
+        '<div class="tcard-meta mono"><span>' + dateLabelText(t) + '<span class="tcard-year"> ' + esc(year) + '</span></span><span>' + esc(t.city) + ', ' + esc(t.country) + '</span></div>' +
         '<div class="tcard-cat">' + esc(divisionsText(t)) + '</div>' +
         countSpan + soon +
         '<span class="tcard-stub" aria-hidden="true"><span class="tcard-stub-loc">LoC</span><span class="tcard-stub-tier">' + esc(t.tier) + '</span><span class="tcard-stub-arrow"></span></span>' +
@@ -11621,7 +11674,7 @@ var CLUBS = [
       var medal = { 1: 'gold', 2: 'silver', 3: 'bronze' };
       box.innerHTML = '<div class="club-tours">' + list.map(function(x) {
         return '<a class="club-tour" href="#/event/' + esc(x.t.id) + '/live"><span class="tier mono">LoC ' + esc(String(x.t.tier)) + '</span>' +
-          '<strong>' + esc(x.t.name) + '</strong><span class="club-tour-meta">' + esc(x.t.dateLabel) + ' · ' + x.teams + ' ' + esc(uiText(x.teams === 1 ? 'club.team' : 'club.teams')) + '</span>' +
+          '<strong>' + esc(x.t.name) + '</strong><span class="club-tour-meta">' + dateLabelText(x.t, true) + ' · ' + x.teams + ' ' + esc(uiText(x.teams === 1 ? 'club.team' : 'club.teams')) + '</span>' +
           (x.best ? '<img class="club-tour-medal" src="' + esc(MEDAL_IMAGES[medal[x.best]]) + '" alt="' + esc(uiFormat('club.place', { n: x.best })) + '" width="34" height="34">' : '') + '</a>';
       }).join('') + '</div>';
     });
@@ -11847,7 +11900,7 @@ var CLUBS = [
       // Places 1-3 stand on the podium above, so the list starts at 4; places
       // 4-10 get a bigger row with a small profile photo.
       var podium = !q && rows.length >= 3, skip = podium ? 3 : 0;
-      table = rankingPodiumHtml(q ? [] : rows) + '<table class="history-table ranking-table is-insta"><thead><tr><th>Rank</th><th>Player</th><th>' + esc(uiText('ranking.homeClub')) + '</th><th>Points</th></tr></thead><tbody>' +
+      table = rankingPodiumHtml(q ? [] : rows) + '<table class="history-table ranking-table is-insta"><thead><tr><th>' + esc(term('Rank')) + '</th><th>' + esc(term('Player')) + '</th><th>' + esc(uiText('ranking.homeClub')) + '</th><th>' + esc(term('Points')) + '</th></tr></thead><tbody>' +
         rows.slice(skip).map(function(r, i) {
           var match = findPlayerByName(r.name), feature = podium && i < 7;
           // Only the home club: the one on the player's profile, otherwise the
@@ -11864,7 +11917,7 @@ var CLUBS = [
         '</tbody></table>';
     } else {
       var clubPodium = !q && rows.length >= 3;
-      table = rankingPodiumHtml(q ? [] : rows) + '<table class="history-table ranking-table is-insta"><thead><tr><th>Rank</th><th>Club</th><th>Points</th></tr></thead><tbody>' +
+      table = rankingPodiumHtml(q ? [] : rows) + '<table class="history-table ranking-table is-insta"><thead><tr><th>' + esc(term('Rank')) + '</th><th>' + esc(term('Club')) + '</th><th>' + esc(term('Points')) + '</th></tr></thead><tbody>' +
         rows.slice(clubPodium ? 3 : 0).map(function(r, i) {
           return '<tr class="' + rankRowClass(r.rank) + (clubPodium && i < 7 ? ' rank-feature' : '') + '"><td><span class="rank-num">' + r.rank + '</span>' + rankMoveHtml(r, prevMap) + '</td><td><a class="standings-team club-link" href="#/club/' + encodeURIComponent(clubKeyOf(r.name) === normalizeNameForMatch(r.name) ? r.name : findClub(r.name).name) + '">' + clubAvatarHtml(findClub(r.name)) + esc(clubDisplayName(r.name)) + '</a></td><td><span class="rank-pts">' + r.points + '<small>PTS</small></span></td></tr>';
         }).join('') +
@@ -13084,7 +13137,7 @@ var CLUBS = [
       esc(uiText(recap ? 'news.readRecap' : 'news.readPreview')) + ' →</a>' : '';
     var inner = photo
       ? '<img src="' + esc(photo) + '" alt="' + esc(t.name) + '">'
-      : '<span class="ph-tier mono">LoC ' + t.tier + '</span><span class="ph-tag mono">' + esc(t.city) + ' · ' + t.dateLabel + '</span>';
+      : '<span class="ph-tier mono">LoC ' + t.tier + '</span><span class="ph-tag mono">' + esc(t.city) + ' · ' + dateLabelText(t) + '</span>';
     return '<div class="event-image edit-target">' + inner + editImageOverlayHtml(t.id) + newsBtn + '</div>';
   }
 
@@ -13154,12 +13207,12 @@ var CLUBS = [
   // team count is patched in once the registrations have loaded.
   // The deadline day counts until 23:59; after that nobody can sign up.
   function regDeadlinePassed(t) {
-    var d = t.deadline ? new Date(t.deadline) : null;
-    return !!d && !isNaN(d) && Date.now() >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+    var d = parseDeadline(t.deadline);
+    return !!d && Date.now() >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
   }
   function deadlineInfo(t) {
-    var d = t.deadline ? new Date(t.deadline) : null;
-    if (!d || isNaN(d)) return '';
+    var d = parseDeadline(t.deadline);
+    if (!d) return '';
     var days = Math.ceil((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - Date.now()) / 864e5);
     if (t.status !== 'upcoming' || days <= 0) return uiText('detail.regClosed');
     return days === 1 ? uiText('detail.lastDay') : uiFormat('detail.daysLeft', { n: days });
@@ -13204,12 +13257,12 @@ var CLUBS = [
       return '<div class="glance-cell' + (cls ? ' ' + cls : '') + '"><span class="glance-k">' + label + '</span><span class="glance-v">' + value + '</span>' + (sub ? '<span class="glance-s">' + sub + '</span>' : '') + '</div>';
     };
     return '<section class="glance' + (fan ? ' is-fan' : '') + '" aria-label="' + esc(uiText('detail.glanceHeading')) + '">' +
-      cell(uiEdit('detail.whenLabel'), esc(t.dateLabel) + ' ' + esc((t.dateSort || '').slice(0, 4))) +
+      cell(uiEdit('detail.whenLabel'), dateLabelText(t, true)) +
       cell(uiEdit('detail.whereLabel'), esc(t.city), (t.venueName || isAdmin ? '<span class="glance-venue' + (t.venueName ? '' : ' admin-only') + '">' + editTextHtml(t.id, 'venueName', t.venueName || '', t.venueName || 'Add venue', 'venue name') + '</span>' : '') + esc(t.country) +
         (mapLink ? '<a class="glance-more" href="' + esc(mapLink) + '" target="_blank" rel="noopener">' + esc(uiText('detail.venueOpen')) + ' ↗</a>' : ''), 'glance-where') +
       cell(uiEdit('detail.formatLabel'), uiEdit('detail.formatValue')) +
       (fan ? '' : cell(uiEdit('detail.feeLabel'), editTextHtml(t.id, 'fee', t.fee || '', feeText(t), 'entry fee'), !t.fee ? '' : t.feePer === 'person' ? esc(uiText('detail.perPerson')) : hasFeeOptions(t) ? '' : esc(uiText('detail.perTeam')))) +
-      (fan ? '' : cell(uiEdit('detail.deadlineLabel'), editTextHtml(t.id, 'deadline', t.deadline || '', t.deadline || '–', 'registration deadline'), dl ? esc(dl) : '', dl === uiText('detail.regClosed') ? 'is-closed' : 'is-open')) +
+      (fan ? '' : cell(uiEdit('detail.deadlineLabel'), editTextHtml(t.id, 'deadline', t.deadline || '', deadlineText(t.deadline), 'registration deadline'), dl ? esc(dl) : '', dl === uiText('detail.regClosed') ? 'is-closed' : 'is-open')) +
       cell(uiEdit('detail.divisionsLabel'), editTextHtml(t.id, 'competitions', t.competitions.join(', '), divisionsText(t), 'divisions — comma-separated, e.g. Men, Women, Men 100')) +
       cell(uiEdit('detail.teamsLabel'), '<span id="glanceTeams">–</span>', '', 'glance-stub') +
     '</section>' + venueBlockHtml(t);
@@ -13327,7 +13380,7 @@ var CLUBS = [
     g.fillText(((t.dateLabel || '') + ' ' + year + '  ·  ' + (t.city || '') + ', ' + (t.country || '')).toUpperCase(), lx0, ty + 150);
     g.save(); g.setLineDash([8, 8]); g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(lx0, ty + 186); g.lineTo(sx - 30, ty + 186); g.stroke(); g.restore();
-    var dl = t.deadline ? new Date(t.deadline) : null;
+    var dl = parseDeadline(t.deadline);
     var dlTxt = dl && !isNaN(dl) ? dl.toLocaleDateString('en', { month: 'short', day: 'numeric' }).toUpperCase() : '–';
     var stats = [
       ['ENTRY FEE', t.fee ? '€' + t.fee : '–'],
@@ -13444,7 +13497,7 @@ var CLUBS = [
       '<div class="detail-head">' +
         '<span class="tier mono">LoC ' + t.tier + '</span>' +
         '<h1>' + editTextHtml(t.id, 'name', t.name, t.name, 'tournament name') + '</h1>' +
-        '<div class="detail-meta mono">' + editTextHtml(t.id, 'dateLabel', t.dateLabel, t.dateLabel, 'dates') + ' ' + esc((t.dateSort || '').slice(0, 4)) + ' · ' + esc(t.city) + ', ' + esc(t.country) + '</div>' +
+        '<div class="detail-meta mono">' + editTextHtml(t.id, 'dateLabel', t.dateLabel, dateLabelText(t, true), 'dates') + ' · ' + esc(t.city) + ', ' + esc(t.country) + '</div>' +
         '<button type="button" class="tour-share-btn" id="shareTournamentBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>' + esc(uiText('detail.share')) + '</button>' +
       '</div>';
 
@@ -14051,12 +14104,12 @@ var CLUBS = [
     var age = calculateAge(birthDate);
     var ageText = age != null ? age : '–';
     if (!canEdit) {
-      return '<div class="info-block"><span class="label">Age</span><span class="value">' + ageText + '</span></div>';
+      return '<div class="info-block"><span class="label">' + esc(term('Age')) + '</span><span class="value">' + ageText + '</span></div>';
     }
-    return '<div class="info-block"><span class="label">Age</span>' +
+    return '<div class="info-block"><span class="label">' + esc(term('Age')) + '</span>' +
       '<span class="value" id="playerAgeDisplay">' + ageText + '</span>' +
       '<span class="editable-field" style="margin-top:4px;"><input type="date" id="playerField_birthDate" value="' + esc(birthDate || '') + '"> ' +
-      '<button type="button" class="btn btn-outline btn-sm" data-save-player-field="birthDate">Save</button></span></div>';
+      '<button type="button" class="btn btn-outline btn-sm" data-save-player-field="birthDate">' + esc(term('Save')) + '</button></span></div>';
   }
 
   // A dropdown instead of free text — the old text field let people type
@@ -14066,16 +14119,16 @@ var CLUBS = [
   // special-casing and old free-text entries just keep displaying as-is.
   function playerHeightFieldHtml(canEdit, value) {
     if (!canEdit) {
-      return '<div class="info-block"><span class="label">Height</span><span class="value">' + (value ? esc(value) : '–') + '</span></div>';
+      return '<div class="info-block"><span class="label">' + esc(term('Height')) + '</span><span class="value">' + (value ? esc(value) : '–') + '</span></div>';
     }
     var options = '<option value="">–</option>';
     for (var cm = 140; cm <= 220; cm++) {
       var v = cm + ' cm';
       options += '<option value="' + v + '"' + (value === v ? ' selected' : '') + '>' + v + '</option>';
     }
-    return '<div class="info-block"><span class="label">Height</span>' +
+    return '<div class="info-block"><span class="label">' + esc(term('Height')) + '</span>' +
       '<span class="value editable-field"><select id="playerField_height">' + options + '</select> ' +
-      '<button type="button" class="btn btn-outline btn-sm" data-save-player-field="height">Save</button></span></div>';
+      '<button type="button" class="btn btn-outline btn-sm" data-save-player-field="height">' + esc(term('Save')) + '</button></span></div>';
   }
 
   function playerFieldBlockHtml(canEdit, label, field, value, inputAttrs, placeholder) {
@@ -14084,7 +14137,7 @@ var CLUBS = [
     }
     return '<div class="info-block"><span class="label">' + label + '</span>' +
       '<span class="value editable-field"><input ' + inputAttrs + ' id="playerField_' + field + '" value="' + esc(value || '') + '" placeholder="' + placeholder + '"> ' +
-      '<button type="button" class="btn btn-outline btn-sm" data-save-player-field="' + field + '">Save</button></span></div>';
+      '<button type="button" class="btn btn-outline btn-sm" data-save-player-field="' + field + '">' + esc(term('Save')) + '</button></span></div>';
   }
 
   // Players living outside Europe have no home club: they name the club they
@@ -14104,16 +14157,16 @@ var CLUBS = [
           '<input type="text" id="playerSearch_' + field + '" autocomplete="off" placeholder="Search club…" value="' + esc(value || '') + '" style="width:200px;">' +
           '<div class="combo-dropdown" hidden></div>' +
           '<input type="hidden" id="playerField_' + field + '" value="' + esc(value || '') + '">' +
-          ' <button type="button" class="btn btn-outline btn-sm" data-save-player-field="' + field + '">Save</button>' +
+          ' <button type="button" class="btn btn-outline btn-sm" data-save-player-field="' + field + '">' + esc(term('Save')) + '</button>' +
         '</span></div>';
     };
     var residence = canEdit
-      ? '<div class="info-block"><label class="label" for="playerField_residence">Where I live</label><span class="value editable-field"><select id="playerField_residence" aria-describedby="residenceHint">' +
-          '<option value="europe">Europe</option><option value="outside"' + (outside ? ' selected' : '') + '>Outside Europe</option></select>' +
-          ' <button type="button" class="btn btn-outline btn-sm" data-save-player-field="residence">Save</button></span><p class="kit-note" id="residenceHint">' + esc(uiText('profile.residenceHint')) + '</p></div>'
+      ? '<div class="info-block"><label class="label" for="playerField_residence">' + esc(term('Where I live')) + '</label><span class="value editable-field"><select id="playerField_residence" aria-describedby="residenceHint">' +
+          '<option value="europe">' + esc(term('Europe')) + '</option><option value="outside"' + (outside ? ' selected' : '') + '>' + esc(term('Outside Europe')) + '</option></select>' +
+          ' <button type="button" class="btn btn-outline btn-sm" data-save-player-field="residence">' + esc(term('Save')) + '</button></span><p class="kit-note" id="residenceHint">' + esc(uiText('profile.residenceHint')) + '</p></div>'
       : '';
-    return residence + block('homeClub', outside ? 'Main Club' : 'Home Club', player.homeClub) +
-      (outside && (canEdit || player.secondClub) ? block('secondClub', 'Second Club', player.secondClub) : '');
+    return residence + block('homeClub', esc(term(outside ? 'Main Club' : 'Home Club')), player.homeClub) +
+      (outside && (canEdit || player.secondClub) ? block('secondClub', esc(term('Second Club')), player.secondClub) : '');
   }
 
   // Club search in the profile's own club fields (home/main and second club).
@@ -14159,17 +14212,17 @@ var CLUBS = [
     var hasMedia = !!(player.photoUrl || player.videoUrl);
     var upload = canEdit
       ? '<div class="profile-media-upload">' +
-          (hasMedia && !isCutoutPhoto(player) ? '<button type="button" class="profile-media-adjust-btn" id="playerMediaAdjustBtn">Adjust framing</button>' : '') +
+          (hasMedia && !isCutoutPhoto(player) ? '<button type="button" class="profile-media-adjust-btn" id="playerMediaAdjustBtn">' + esc(term('Adjust framing')) + '</button>' : '') +
           '<label for="playerMediaInput">' + esc(uiText(hasMedia ? 'profile.photoReplace' : 'profile.photoUpload')) + '</label><input type="file" id="playerMediaInput" accept="image/png,image/webp">' +
           // second photo: a head-and-shoulders portrait (ranking rows, next to the name)
           '<label for="playerPortraitInput" class="profile-portrait-label">' + esc(uiText(player.portraitUrl ? 'profile.portraitReplace' : 'profile.portraitUpload')) +
             '</label><input type="file" id="playerPortraitInput" accept="image/png,image/webp,image/jpeg">' +
         '</div>' +
         (hasMedia ? '<div class="profile-media-adjust" hidden>' +
-          '<span class="profile-media-adjust-hint">Drag or use arrow keys</span>' +
-          '<label class="profile-media-zoom">Zoom <input type="range" id="playerMediaZoom" min="1" max="3" step="0.01"></label>' +
-          '<label class="profile-media-zoom">Height <input type="range" id="playerMediaHeight" min="260" max="760" step="10"></label>' +
-          '<div class="profile-media-adjust-actions"><button type="button" class="btn btn-cyan btn-sm" id="playerMediaAdjustSave">Save</button><button type="button" class="btn btn-outline btn-sm" id="playerMediaAdjustCancel">Cancel</button></div>' +
+          '<span class="profile-media-adjust-hint">' + esc(term('Drag or use arrow keys')) + '</span>' +
+          '<label class="profile-media-zoom">' + esc(term('Zoom')) + ' <input type="range" id="playerMediaZoom" min="1" max="3" step="0.01"></label>' +
+          '<label class="profile-media-zoom">' + esc(term('Height')) + ' <input type="range" id="playerMediaHeight" min="260" max="760" step="10"></label>' +
+          '<div class="profile-media-adjust-actions"><button type="button" class="btn btn-cyan btn-sm" id="playerMediaAdjustSave">' + esc(term('Save')) + '</button><button type="button" class="btn btn-outline btn-sm" id="playerMediaAdjustCancel">' + esc(term('Cancel')) + '</button></div>' +
         '</div>' : '')
       : '';
     var kind = (hasMedia ? ' has-media' : '') + (isCutoutPhoto(player) ? ' is-cutout' : '');
@@ -14511,7 +14564,7 @@ var CLUBS = [
       '<div class="profile-main">' +
       '<div class="detail-head">' +
         '<h1 class="profile-name-row">' + (player.portraitUrl ? '<img class="profile-portrait" src="' + esc(photoThumb(player.portraitUrl)) + '" alt="">' : '') +
-          '<span>' + (player.name ? esc(player.name) : 'Unnamed player') + '</span></h1>' +
+          '<span>' + (player.name ? esc(player.name) : esc(term('Unnamed player'))) + '</span></h1>' +
         nameEditHtml +
         editToggleHtml + meActionsHtml(player.uid) +
         '<div class="medal-row" id="playerMedalRow"></div>' +
@@ -14520,22 +14573,22 @@ var CLUBS = [
         '<div class="detail-info-grid">' +
           playerAgeFieldHtml(canEdit, player.birthMonth || player.birthDate) +
           playerHeightFieldHtml(canEdit, player.height) +
-          playerFieldBlockHtml(canEdit, 'Birthplace', 'birthplace', player.birthplace, 'type="text"', 'City, Country') +
+          playerFieldBlockHtml(canEdit, esc(term('Birthplace')), 'birthplace', player.birthplace, 'type="text"', esc(term('City, Country'))) +
           playerClubFieldHtml(canEdit, player) +
-          '<div class="info-block"><span class="label">Ranking Points</span><span class="value" id="playerStatRanking">–</span></div>' +
-          '<div class="info-block"><span class="label">Tournaments Played</span><span class="value" id="playerStatTournaments">–</span></div>' +
-          '<div class="info-block"><span class="label">Won Games</span><span class="value" id="playerStatWins">–</span></div>' +
-          '<div class="info-block"><span class="label">Lost Games</span><span class="value" id="playerStatLosses">–</span></div>' +
+          '<div class="info-block"><span class="label">' + esc(term('Ranking Points')) + '</span><span class="value" id="playerStatRanking">–</span></div>' +
+          '<div class="info-block"><span class="label">' + esc(term('Tournaments Played')) + '</span><span class="value" id="playerStatTournaments">–</span></div>' +
+          '<div class="info-block"><span class="label">' + esc(term('Won Games')) + '</span><span class="value" id="playerStatWins">–</span></div>' +
+          '<div class="info-block"><span class="label">' + esc(term('Lost Games')) + '</span><span class="value" id="playerStatLosses">–</span></div>' +
         '</div>' +
       '</div>' +
         playerMediaHtml(player, canEdit) +
       '</div>' +
-      '<h2 class="section-title">Clubs Represented</h2>' +
+      '<h2 class="section-title">' + esc(term('Clubs Represented')) + '</h2>' +
       '<p class="empty-note" id="playerClubsList">–</p>' +
       '<div id="playerToursBox"></div>' +
       '<div id="playerFollowingBox"></div>' +
       '<div id="playerPartnersBox"></div>' +
-      '<div class="share-row"><button type="button" class="btn btn-cyan btn-gradient btn-sm" id="playerCardBtn">Create player card</button><button type="button" class="btn btn-outline btn-sm" id="shareProfileBtn">Copy profile link</button></div>';
+      '<div class="share-row"><button type="button" class="btn btn-cyan btn-gradient btn-sm" id="playerCardBtn">' + esc(term('Create player card')) + '</button><button type="button" class="btn btn-outline btn-sm" id="shareProfileBtn">' + esc(term('Copy profile link')) + '</button></div>';
 
     var toggleBtn = document.getElementById('toggleProfileEditBtn');
     if (toggleBtn) toggleBtn.addEventListener('click', function() {
@@ -14577,7 +14630,7 @@ var CLUBS = [
         var file = portraitInput.files[0];
         if (!file) return;
         var label = document.querySelector('label[for="playerPortraitInput"]');
-        if (label) label.textContent = 'Uploading …';
+        if (label) label.textContent = term('Uploading …');
         portraitInput.disabled = true;
         savePlayerPortrait(player.uid, file).then(function() { showPlayer(player.uid); }).catch(function(err) {
           portraitInput.disabled = false; portraitInput.value = '';
@@ -14592,9 +14645,9 @@ var CLUBS = [
         var label = document.querySelector('label[for="playerMediaInput"]');
         var labelText = label ? label.textContent : '';
         function setLabel(text) { if (label) label.textContent = text; }
-        setLabel('Uploading …');
+        setLabel(term('Uploading …'));
         mediaInput.disabled = true;
-        savePlayerMedia(player.uid, file, function(pct) { setLabel('Uploading … ' + pct + '%'); }).then(function() {
+        savePlayerMedia(player.uid, file, function(pct) { setLabel(term('Uploading …') + ' ' + pct + '%'); }).then(function() {
           showPlayer(player.uid);
         }).catch(function(err) {
           setLabel(labelText);
@@ -15096,7 +15149,7 @@ var CLUBS = [
       renderRefereesPanel(bracket) +
       renderRankingSyncPanel() +
       renderTurnierAppImportPanel() +
-      '<h2 class="section-title">Stages' + (liveDivisionFilter ? ' · ' + esc(divisionWord(liveDivisionFilter)) : '') + (liveTierFilter ? ' · LoC ' + liveTierFilter : '') + '</h2>' +
+      '<h2 class="section-title">' + esc(term('Stages')) + (liveDivisionFilter ? ' · ' + esc(divisionWord(liveDivisionFilter)) : '') + (liveTierFilter ? ' · LoC ' + liveTierFilter : '') + '</h2>' +
       generateAllGroupMatchesHtml(bracket.stages) +
       '<div class="stage-list" id="stageList">' + (editMode ? visibleStages : stagesLatestFirst(visibleStages)).map(renderStageCard).join('') + '</div>' +
       (visibleStages.length ? '' : '<p class="empty-note">No stages set up yet.</p>') +
@@ -15304,7 +15357,7 @@ var CLUBS = [
     var autoSeedBtn = teams.length
       ? '<button type="button" class="btn btn-outline btn-sm admin-only-inline" data-autoseed-team-ids="' + esc(JSON.stringify(teams.map(function(t) { return t.id; }))) + '" title="Seed 1 = most ranking points, ties keep their current order">Auto-seed by ranking points</button>'
       : '';
-    return '<div class="live-panel"><details class="roster-details"><summary><h2>' + esc(labelBase) + ' (' + teams.length + ')</h2></summary>' + autoSeedBtn + categoryGroupsHtml(teams) + '</details></div>';
+    return '<div class="live-panel"><details class="roster-details"><summary><h2>' + esc(termName(labelBase)) + ' (' + teams.length + ')</h2></summary>' + autoSeedBtn + categoryGroupsHtml(teams) + '</details></div>';
   }
 
   function renderRosterPanel(bracket) {
@@ -16267,7 +16320,7 @@ var CLUBS = [
     var divisionPill = stage.competition ? ' <span class="stage-type-pill">' + esc(divisionWord(stage.competition)) + '</span>' : '';
     return '<div class="stage-card sortable-block" data-stage-id="' + esc(stage.id) + '" data-block-key="' + esc(stage.id) + '">' +
       '<button type="button" class="sortable-handle" title="Drag to reorder">⠿</button>' +
-      '<div class="stage-card-head"><h3>' + esc(stage.label) + ' <span class="stage-type-pill">' + esc(STAGE_TYPE_LABEL[stage.type] || stage.type) + '</span>' + divisionPill + '</h3>' +
+      '<div class="stage-card-head"><h3>' + esc(termName(stage.label)) + ' <span class="stage-type-pill">' + esc(term(STAGE_TYPE_LABEL[stage.type] || stage.type)) + '</span>' + divisionPill + '</h3>' +
         '<button type="button" class="icon-btn admin-only-flex" data-remove-stage="' + esc(stage.id) + '" title="Remove stage">✕</button>' +
       '</div>' +
       swissInfo +
@@ -16290,7 +16343,7 @@ var CLUBS = [
     var standings = computeStandings(currentBracket, stage.teamIds, stage.matches, stage.tiebreakOrder);
     if (!standings.length) return '';
     return '<table class="standings-table"><thead><tr>' +
-      '<th>Team</th><th>MP</th><th>W</th><th>L</th><th>Sets</th><th>Points</th>' +
+      '<th>' + esc(term('Team')) + '</th><th>MP</th><th>W</th><th>L</th><th>' + esc(term('Sets')) + '</th><th>' + esc(term('Points')) + '</th>' +
       '</tr></thead><tbody>' +
       standings.map(function(s) {
         var team = findBracketTeam(currentBracket, s.teamId);
@@ -16523,7 +16576,7 @@ var CLUBS = [
     var played = stage.matches.filter(function(m) { return matchWinner(m, currentBracket.defaultFormat); }).length;
     return renderStandingsTable(stage) +
       (stage.matches.length ? '<details class="group-matches" data-group-matches="' + esc(stage.id) + '"' + (openGroupMatches[stage.id] ? ' open' : '') + '>' +
-        '<summary><span class="group-matches-label">Matches</span><span class="group-matches-count">' + played + '/' + stage.matches.length + ' played</span></summary>' +
+        '<summary><span class="group-matches-label">' + esc(term('Matches')) + '</span><span class="group-matches-count">' + esc(term('{a}/{b} played', { a: played, b: stage.matches.length })) + '</span></summary>' +
         '<div class="match-list">' + stage.matches.map(function(m) { return renderMatchRow(m); }).join('') + '</div>' +
       '</details>' : '') +
       (stage.matches.length ? '' : '<p class="empty-note">No matches yet.</p>') +
@@ -16651,10 +16704,10 @@ var CLUBS = [
   function roundTitleHtml(stage, roundIndex, opts) {
     var round = stage.rounds[roundIndex];
     var timeHtml = roundStartTimeHtml(round);
-    if (opts && opts.readOnly) return '<div class="bracket-round-title">' + esc(round.name) + timeHtml + '</div>';
+    if (opts && opts.readOnly) return '<div class="bracket-round-title">' + esc(termName(round.name)) + timeHtml + '</div>';
     var key = stage.id + ':' + roundIndex;
     return '<div class="bracket-round-title"><span class="round-name-wrap" data-round-name-wrap="' + esc(key) + '" data-raw-name="' + esc(round.name) + '">' +
-        '<span class="round-name-value">' + esc(round.name) + '</span>' +
+        '<span class="round-name-value">' + esc(termName(round.name)) + '</span>' +
         '<button type="button" class="inline-rename-pencil" data-rename-round="' + esc(key) + '" title="Rename round">✎</button>' +
       '</span>' + timeHtml + '</div>';
   }
@@ -16826,7 +16879,7 @@ var CLUBS = [
     for (var d = 0; d < depthCount; d++) {
       var r = stage.rounds[main[main.length - 2 - d]];
       if (!r) continue;
-      var t = '<span>' + esc(r.name) + '</span>' + roundStartTimeHtml(r);
+      var t = '<span>' + esc(termName(r.name)) + '</span>' + roundStartTimeHtml(r);
       titles += '<div class="bm-round-title" style="--col:' + (depthCount - 1 - d) + '">' + t + '</div>' +
         '<div class="bm-round-title is-right" style="--col:' + (depthCount + 2 + d) + '">' + t + '</div>';
     }
@@ -16834,12 +16887,12 @@ var CLUBS = [
     var champ = fst.winner && findBracketTeam(bracket, fst.winner);
     var center = '<div class="bm-center" style="--col:' + depthCount + ';top:' + (finalTop - TROPHY + 10) + 'px">' +
       '<div class="mirror-trophy" aria-hidden="true"></div>' +
-      '<div class="mirror-final-title">' + esc(fr.name || 'Final') + roundStartTimeHtml(fr) + '</div></div>';
+      '<div class="mirror-final-title">' + esc(termName(fr.name || 'Final')) + roundStartTimeHtml(fr) + '</div></div>';
     var below = '';
     var belowTop = finalTop + ROW + 6;
     if (champ) {
       below += '<div class="bm-center bm-champion" style="--col:' + depthCount + ';top:' + belowTop + 'px">' +
-        '<span class="mirror-champion-label">Champion</span>' + teamClubsHtml(champ) +
+        '<span class="mirror-champion-label">' + esc(term('Champion')) + '</span>' + teamClubsHtml(champ) +
         '<span class="mirror-champion-name" translate="no">' + esc(champ.name) + '</span></div>';
       // a long team name wraps to a second line; keep the 3rd-place block clear of it
       belowTop += champ.name.length > 32 ? 130 : 104;
@@ -16959,7 +17012,7 @@ var CLUBS = [
     var team = champ && findBracketTeam(currentBracket, champ);
     if (!team) return '';
     return '<div class="bracket-round-col bracket-champion-col" style="--round:' + (ri + 1) + '">' +
-      '<div class="bracket-round-title">Champion</div>' +
+      '<div class="bracket-round-title">' + esc(term('Champion')) + '</div>' +
       '<div class="bracket-round-matches"><div class="bracket-slot-block bracket-champion" data-match-id="champion-' + esc(stage.id) + '" data-state="done" data-src-a="' + esc(m.id) + '">' +
         '<span class="bracket-champion-trophy" aria-hidden="true"></span>' +
         '<span class="bracket-champion-logo">' + teamClubsHtml(team) + '</span>' +
@@ -17136,7 +17189,7 @@ var CLUBS = [
       var statusClass = status === 'Qualified' ? 'status-paid' : status === 'Eliminated' ? 'status-pending' : '';
       return { team: team, r: r, status: status, statusClass: statusClass };
     }).sort(function(a, b) { return (b.r.w - b.r.l) - (a.r.w - a.r.l); });
-    return '<table class="standings-table"><thead><tr><th>Team</th><th>W</th><th>L</th><th>Status</th></tr></thead><tbody>' +
+    return '<table class="standings-table"><thead><tr><th>' + esc(term('Team')) + '</th><th>W</th><th>L</th><th>' + esc(term('Status')) + '</th></tr></thead><tbody>' +
       rows.map(function(x) {
         return '<tr><td><span class="standings-team">' + teamClubsHtml(x.team) + esc(x.team ? x.team.name : '?') + '</span></td>' +
           '<td>' + x.r.w + '</td><td>' + x.r.l + '</td>' +
@@ -19653,7 +19706,7 @@ var CLUBS = [
         }).join('') + '</div>'
       : '';
     el.innerHTML =
-      '<div class="register-head"><span class="eyebrow mono">' + esc(t.name) + ' · ' + t.dateLabel + '</span><h1>' + uiEdit('exchange.heading') + '</h1><p class="exchange-sub">' + uiEdit('exchange.subheading') + '</p></div>' +
+      '<div class="register-head"><span class="eyebrow mono">' + esc(t.name) + ' · ' + dateLabelText(t) + '</span><h1>' + uiEdit('exchange.heading') + '</h1><p class="exchange-sub">' + uiEdit('exchange.subheading') + '</p></div>' +
       tabsHtml +
       '<div id="exchangeMyListing"></div>' +
       '<div id="exchangeList" class="exchange-list"><p class="empty-note">Loading …</p></div>';
@@ -19986,7 +20039,7 @@ var CLUBS = [
     var isResuming = query && (query.resume || (query.paid && query.session_id));
     if ((localStorage.getItem('loc_registered_' + t.id) || regDeadlinePassed(t)) && !isResuming) { navigate('event/' + t.id); return; }
     registerContent.innerHTML =
-      '<div class="register-head"><span class="eyebrow mono">' + esc(t.name) + ' · ' + t.dateLabel + ' · ' + esc(divisionLabel(competition)) + '</span><h1>' + uiEdit('register.heading') + '</h1></div>' +
+      '<div class="register-head"><span class="eyebrow mono">' + esc(t.name) + ' · ' + dateLabelText(t) + ' · ' + esc(divisionLabel(competition)) + '</span><h1>' + uiEdit('register.heading') + '</h1></div>' +
       '<form id="regForm">' +
         '<h2 class="reg-part">' + esc(uiText('register.youHeading')) + '</h2>' +
         '<div class="form-row">' +
