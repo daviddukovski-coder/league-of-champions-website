@@ -136,14 +136,17 @@
   :root[data-design="ig"] #playerLists .seed-list .player-club { display:none; }
   :root[data-design="ig"] #playerLists .seed-list .player-row-actions { display:flex; align-items:center; gap:10px; margin-left:12px; }
   :root[data-design="ig"] #playerLists .seed-list .roster-points-badge { order:9; background:none; border:none; padding:0; box-shadow:none; font:400 28px/1 'Bebas Neue', sans-serif; color:var(--cyan); letter-spacing:0.02em; }
-  :root[data-design="ig"] #playerLists .seed-list .status { font-size:10px; padding:3px 8px; }
+  :root[data-design="ig"] #playerLists .seed-list .status { font-size:10px; padding:3px 8px; min-width:78px; text-align:center; }
+  /* points column has one width, so the status pills line up under each other */
+  :root[data-design="ig"] #playerLists .seed-list .roster-points-badge { min-width:56px; text-align:right; font-variant-numeric:tabular-nums; }
+  :root[data-design="ig"] .status-paid { background:rgba(52,211,120,0.2); color:#4be08f; }
   @media (max-width:640px) {
     #playerLists .seed-num { flex-basis:46px; font-size:22px; }
     :root[data-design="ig"] #playerLists .seed-list > .player-row, :root[data-design="ig"] #playerLists .seed-list > .roster-row { min-height:54px; padding-right:16px; background-position:40px 0; background-size:calc(100% - 40px) 100%; }
     :root[data-design="ig"] #playerLists .seed-list .player-info, :root[data-design="ig"] #playerLists .seed-list .roster-row-teams { gap:8px; padding-left:8px; }
     :root[data-design="ig"] #playerLists .seed-list .club-avatar { width:30px; height:30px; }
     :root[data-design="ig"] #playerLists .seed-list .player-info > div, :root[data-design="ig"] #playerLists .seed-list .roster-row-teams > div { font-size:17px; white-space:normal; }
-    :root[data-design="ig"] #playerLists .seed-list .roster-points-badge { font-size:21px; }
+    :root[data-design="ig"] #playerLists .seed-list .roster-points-badge { font-size:21px; min-width:42px; }
     :root[data-design="ig"] #playerLists .seed-list .status { display:none; }
   }
 </style>
