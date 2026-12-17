@@ -11303,10 +11303,11 @@ var CLUBS = [
   var SAME_PLAYER_NAMES = {
     'sebastian sanchez': 'sebastian danilo',
     'nano silva': 'nano', 'nano nascimento': 'nano',
-    'gabriel "biel" lima': 'biel', 'gabriel biel lima': 'biel', 'biel silva': 'biel', 'gabriel "biel" silva': 'biel', 'gabriel biel silva': 'biel'
+    'gabriel "biel" lima': 'biel', 'gabriel biel lima': 'biel', 'biel silva': 'biel', 'gabriel "biel" silva': 'biel', 'gabriel biel silva': 'biel',
+    'belinho kamikaze': 'belinho'
   };
   // the name shown when one person appears under several names
-  var PLAYER_DISPLAY_NAMES = { 'nano': 'Nano', 'biel': 'Gabriel "Biel" Silva' };
+  var PLAYER_DISPLAY_NAMES = { 'nano': 'Nano', 'biel': 'Gabriel "Biel" Silva', 'belinho': 'Belinho' };
   function displayPlayerName(name) { return PLAYER_DISPLAY_NAMES[normalizeNameForMatch(name)] || name; }
   function normalizeNameForMatch(s) {
     var n = (s || '').toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/æ/g, 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s\-]+/g, ' ').trim();
