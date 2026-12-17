@@ -11279,8 +11279,12 @@ var CLUBS = [
   // without accents against the ranking sheet's spelling (or vice versa)
   // still matches — a real mismatch this exact-name lookup hit in practice.
   // "Oberreßl" = "Oberressl" = "OBERRESSL", accents and extra spaces ignored
+  // Same person under two names (profile name vs. ranking name): both
+  // spellings compare as one, the names themselves stay as they are.
+  var SAME_PLAYER_NAMES = { 'sebastian sanchez': 'sebastian danilo' };
   function normalizeNameForMatch(s) {
-    return (s || '').toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/æ/g, 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s\-]+/g, ' ').trim();
+    var n = (s || '').toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/æ/g, 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s\-]+/g, ' ').trim();
+    return SAME_PLAYER_NAMES[n] || n;
   }
 
   // Two spellings of one player: every word of the shorter name appears, in
