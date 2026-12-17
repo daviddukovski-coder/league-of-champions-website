@@ -9242,7 +9242,7 @@ var CLUBS = [
     var r = tourReach(), rows = [];
     try { rows = rankingRows(r.year, 'men', 'players'); } catch (e) {}
     var top = rows[0] || { name: 'Juan Silva', club1: 'Politecnico do Porto', points: 2900 };
-    return { player: { name: top.name }, facts: { age: '27', height: '182 CM', 'ranking points': String(top.points || '–'), 'won games': '24', 'lost games': '6', birthplace: '–', 'tournaments played': '6', 'home club': clubDisplayName(top.club1 || top.club2 || '') }, club: findClub(top.club1 || top.club2 || '') };
+    return { player: { name: top.name }, facts: { age: '27', height: '182 CM', 'ranking points': String(top.points || '–'), 'won games': '24', 'lost games': '6', birthplace: '–', 'tournaments played': '6', rank: top.rank || 1, 'home club': clubDisplayName(top.club1 || top.club2 || '') }, club: findClub(top.club1 || top.club2 || '') };
   }
   // a real player card with the given brand in its footer
   function brandedCardCanvas(b, formatKey) {
@@ -11341,6 +11341,24 @@ var CLUBS = [
       k++;
     }
     return true;
+  }
+  // The player's current ranking row (newest season, exact spelling first,
+  // else a close spelling): { rank, points, … } or null.
+  function currentRankingRow(name) {
+    if (!name) return null;
+    var n = normalizeNameForMatch(name);
+    var years = Object.keys(Object.assign({}, RANKINGS, contentOverrides.rankings || {})).sort().reverse();
+    for (var pass = 0; pass < 2; pass++) {
+      for (var yi = 0; yi < years.length; yi++) {
+        for (var gi = 0; gi < 2; gi++) {
+          var rows = rankingRows(years[yi], gi ? 'women' : 'men', 'players');
+          for (var i = 0; i < rows.length; i++) {
+            if (pass ? namesMatchLoose(rows[i].name, name) : normalizeNameForMatch(rows[i].name) === n) return rows[i];
+          }
+        }
+      }
+    }
+    return null;
   }
   function findRankingPointsForPlayer(name) {
     if (!name) return null;
@@ -14429,10 +14447,16 @@ var CLUBS = [
      ================================================================== */
   function playerCardFacts() {
     var facts = {};
+    // labels are translated on the page: map them back to the English keys
+    var back = {};
+    ['Age', 'Height', 'Birthplace', 'Home Club', 'Main Club', 'Ranking Points', 'Tournaments Played', 'Won Games', 'Lost Games'].forEach(function(en) { back[term(en).toLowerCase()] = en.toLowerCase(); });
     document.querySelectorAll('#playerContent .profile-media-row .info-block').forEach(function(b) {
       var l = b.querySelector('.label'), v = b.querySelector('.value');
-      if (l && v) facts[l.textContent.replace('✎', '').trim().toLowerCase()] = (v.querySelector('.edit-text-value') || v).textContent.replace('✎', '').trim();
+      if (!l || !v) return;
+      var k = l.textContent.replace('✎', '').trim().toLowerCase();
+      facts[back[k] || k] = (v.querySelector('.edit-text-value') || v).textContent.replace('✎', '').trim();
     });
+    if (!facts['home club'] && facts['main club']) facts['home club'] = facts['main club'];
     return facts;
   }
   function pcRoundRect(g, x, y, w, h, r) {
@@ -14540,9 +14564,8 @@ var CLUBS = [
     g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     spacing(2); g.font = '400 58px ' + BEBAS; g.fillText('LEAGUE OF CHAMPIONS', 180, 108);
     spacing(6); g.font = '700 22px ' + GEIST; g.fillStyle = CYAN; g.fillText('FOOTVOLLEY', 182, 142);
-    var season = String(new Date().getFullYear());
     g.save(); g.translate(W - 64, 74); g.transform(1, 0, -0.21, 1, 0, 0);
-    spacing(4); g.font = '800 22px ' + GEIST; var chip = 'PLAYER CARD ' + season, cw = g.measureText(chip).width + 40;
+    spacing(4); g.font = '800 22px ' + GEIST; var chip = 'PLAYER CARD', cw = g.measureText(chip).width + 40;
     g.fillStyle = CYAN; g.fillRect(-cw, 0, cw, 46); g.fillStyle = '#07083f'; g.textAlign = 'right'; g.fillText(chip, -20, 31); g.restore();
     g.restore();
     // Name + club
@@ -14573,22 +14596,26 @@ var CLUBS = [
     g.save(); g.setLineDash([10, 9]); g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3;
     g.beginPath(); g.moveTo(sx, ty + 20); g.lineTo(sx, ty + th - 20); g.stroke(); g.restore();
     // Same baselines and sizes as the stat labels/values beside it.
-    g.textAlign = 'center'; spacing(4); g.font = '700 19px ' + GEIST; g.fillStyle = CYAN; g.fillText('LoC', sx + stub / 2, ty + 64);
-    spacing(1); g.font = '400 76px ' + BEBAS; g.fillStyle = '#fff'; g.fillText(season, sx + stub / 2, ty + 138);
+    // no season on the card: the stub shows the current rank
     var num = function(v) { return v && v !== '–' ? v : '–'; };
+    g.textAlign = 'center'; spacing(4); g.font = '700 19px ' + GEIST; g.fillStyle = CYAN; g.fillText('RANK', sx + stub / 2, ty + 64);
+    spacing(1); g.fillStyle = '#fff'; var rk = facts.rank ? '#' + facts.rank : '–';
+    pcFitText(g, rk, stub - 24, 76, '400 {s}px ' + BEBAS); g.fillText(rk, sx + stub / 2, ty + 138);
     var stats = [
       ['AGE', num(facts.age)],
       ['HEIGHT', num(facts.height)],
-      ['POINTS', num(facts['ranking points'])],
+      ['CURRENT POINTS', num(facts['ranking points'])],
       ['WON / LOST', num(facts['won games']) + ' / ' + num(facts['lost games'])]
     ];
     var colW = (tw - stub) / stats.length;
     stats.forEach(function(st, i) {
       var cx2 = tx + colW * i + colW / 2;
-      spacing(3); g.font = '700 19px ' + GEIST; g.fillStyle = CYAN; g.fillText(st[0], cx2, ty + 64);
+      spacing(3); var ls = 19; g.font = '700 19px ' + GEIST;
+      while (g.measureText(st[0]).width > colW - 18 && ls > 13) { ls--; g.font = '700 ' + ls + 'px ' + GEIST; }
+      g.fillStyle = CYAN; g.fillText(st[0], cx2, ty + 64);
       spacing(1); g.fillStyle = '#fff'; pcFitText(g, st[1], colW - 24, 76, '400 {s}px ' + BEBAS); g.fillText(st[1], cx2, ty + 138);
     });
-    var sub = [facts.birthplace && facts.birthplace !== '–' ? facts.birthplace : '', facts['tournaments played'] && facts['tournaments played'] !== '–' ? facts['tournaments played'] + ' TOURNAMENTS' : ''].filter(Boolean).join('   ·   ');
+    var sub = [facts.birthplace && facts.birthplace !== '–' ? facts.birthplace : '', facts['tournaments played'] && facts['tournaments played'] !== '–' ? facts['tournaments played'] + (facts['tournaments played'] === '1' ? ' TOURNAMENT' : ' TOURNAMENTS') : ''].filter(Boolean).join('   ·   ');
     if (sub) { spacing(3); g.font = '600 20px ' + GEIST; g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillText(sub.toUpperCase(), tx + (tw - stub) / 2, ty + 184); }
     // Footer
     spacing(4); g.textAlign = 'center'; g.font = '600 20px ' + GEIST; g.fillStyle = 'rgba(255,255,255,0.75)';
@@ -14606,6 +14633,8 @@ var CLUBS = [
     var cleanLogo = club && club.logo ? (knockedOutLogos[club.logo] || club.logo) : null;
     Promise.all([fonts, loadImageAsync(BADGE_URI), loadImageAsync(club && club.logo), loadImageAsync(player.videoUrl ? null : player.photoUrl), loadImageAsync(cleanLogo)]).then(function(r) {
       var facts = playerCardFacts(), imgs = { badge: r[1], club: r[2], photo: r[3], clubBg: r[4] };
+      var rr = currentRankingRow(player.name);
+      if (rr) facts.rank = rr.rank;
       return Promise.all(['post', 'story'].map(function(k) {
         var canvas = drawPlayerCard(player, facts, imgs, k);
         return new Promise(function(res) { canvas.toBlob(function(b) { res({ key: k, blob: b, url: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height }); }, 'image/png'); });
