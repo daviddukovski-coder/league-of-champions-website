@@ -4373,7 +4373,11 @@ var CLUBS = [
     return AVATAR_COLORS[h % AVATAR_COLORS.length];
   }
   function initials(name) {
-    return name.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){ return w[0]; }).join('').toUpperCase();
+    // nicknames in quotes ("Biel") don't count: first and last name
+    var words = name.replace(/["“”„'‘’][^"“”„'‘’]*["“”„'‘’]/g, ' ').split(/\s+/).filter(Boolean);
+    if (!words.length) words = name.split(/\s+/).filter(Boolean);
+    if (words.length > 2) words = [words[0], words[words.length - 1]];
+    return words.map(function(w){ return w[0]; }).join('').toUpperCase();
   }
   // A known club (one in CLUBS) is always shown with its own correct name,
   // however the ranking sheet or a registration spelled it.
@@ -11296,7 +11300,14 @@ var CLUBS = [
   // "Oberreßl" = "Oberressl" = "OBERRESSL", accents and extra spaces ignored
   // Same person under two names (profile name vs. ranking name): both
   // spellings compare as one, the names themselves stay as they are.
-  var SAME_PLAYER_NAMES = { 'sebastian sanchez': 'sebastian danilo' };
+  var SAME_PLAYER_NAMES = {
+    'sebastian sanchez': 'sebastian danilo',
+    'nano silva': 'nano', 'nano nascimento': 'nano',
+    'gabriel "biel" lima': 'biel', 'gabriel biel lima': 'biel', 'biel silva': 'biel', 'gabriel "biel" silva': 'biel', 'gabriel biel silva': 'biel'
+  };
+  // the name shown when one person appears under several names
+  var PLAYER_DISPLAY_NAMES = { 'nano': 'Nano', 'biel': 'Gabriel "Biel" Silva' };
+  function displayPlayerName(name) { return PLAYER_DISPLAY_NAMES[normalizeNameForMatch(name)] || name; }
   function normalizeNameForMatch(s) {
     var n = (s || '').toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/æ/g, 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s\-]+/g, ' ').trim();
     return SAME_PLAYER_NAMES[n] || n;
@@ -14866,7 +14877,7 @@ var CLUBS = [
     box.innerHTML = '<details class="partner-stats" open><summary><span class="section-title">' + esc(uiText('profile.tournamentsPlayed')) + '</span><span class="ps-num">' + played.length + '</span><span class="partner-chev" aria-hidden="true"></span></summary>' +
       '<ul class="partner-tours profile-tours">' + played.map(function(h) {
         return '<li><a href="#/event/' + esc(h.tournamentId) + '">' + esc(h.tournamentName) + '</a>' +
-          '<span>' + (h.partnerName ? esc(uiFormat('profile.withPartner', { name: h.partnerName })) + ' · ' : '') + (h.w || 0) + '–' + (h.l || 0) + (h.placement ? ' · ' + place[h.placement] : '') + '</span></li>';
+          '<span>' + (h.partnerName ? esc(uiFormat('profile.withPartner', { name: displayPlayerName(h.partnerName) })) + ' · ' : '') + (h.w || 0) + '–' + (h.l || 0) + (h.placement ? ' · ' + place[h.placement] : '') + '</span></li>';
       }).join('') + '</ul></details>';
   }
 
@@ -14880,7 +14891,7 @@ var CLUBS = [
     var by = {};
     played.forEach(function(h) {
       var key = h.partnerName ? normalizeNameForMatch(h.partnerName) : '?';
-      var p = by[key] || (by[key] = { name: h.partnerName || '–', uid: h.partnerUid || null, list: [], w: 0, l: 0, best: null });
+      var p = by[key] || (by[key] = { name: h.partnerName ? displayPlayerName(h.partnerName) : '–', uid: h.partnerUid || null, list: [], w: 0, l: 0, best: null });
       p.list.push(h); p.w += h.w || 0; p.l += h.l || 0;
       if (h.placement && (!p.best || h.placement < p.best)) p.best = h.placement;
       if (!p.uid && h.partnerUid) p.uid = h.partnerUid;
