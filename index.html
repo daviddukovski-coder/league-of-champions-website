@@ -3118,6 +3118,65 @@
     :root[data-design="ig"] .ranking-table tbody tr td.rank-player + td, :root[data-design="ig"] .ranking-table thead th:nth-child(3):not(:last-child) { width:330px; }
   }
 
+  /* Finer ranking (2026-12-17): slimmer bars, smaller type, logos and rank
+     boxes, lighter shadows. Same colours and layout as before. */
+  :root[data-design="ig"] .ranking-table tbody { gap:6px; }
+  :root[data-design="ig"] .ranking-table tbody tr, :root[data-design="ig"] .ranking-table.is-insta tbody tr { min-height:50px; background-position:44px 0; background-size:calc(100% - 44px) 100%; box-shadow:0 3px 10px rgba(10,12,70,0.22); }
+  :root[data-design="ig"] .ranking-table tbody tr.rank-feature, :root[data-design="ig"] .ranking-table.is-insta tbody tr.rank-feature { min-height:58px; }
+  :root[data-design="ig"] .ranking-table tbody td:first-child, :root[data-design="ig"] .ranking-table.is-insta tbody td:first-child { width:56px; border-radius:9px; box-shadow:0 4px 8px -3px rgba(0,0,0,0.3); }
+  :root[data-design="ig"] .ranking-table.is-insta thead th:first-child { width:56px; }
+  :root[data-design="ig"] .ranking-table .rank-num, :root[data-design="ig"] .ranking-table .rank-1 .rank-num, :root[data-design="ig"] .ranking-table .rank-2 .rank-num, :root[data-design="ig"] .ranking-table .rank-3 .rank-num, :root[data-design="ig"] .ranking-table tr.rank-feature .rank-num { font-size:24px; }
+  :root[data-design="ig"] .ranking-table tr.rank-feature .rank-num { font-size:27px; }
+  :root[data-design="ig"] .ranking-table td.rank-player + td .club-avatar, :root[data-design="ig"] .ranking-table td:nth-child(2):not(.rank-player) .club-avatar { width:30px; height:30px; }
+  :root[data-design="ig"] .ranking-table tr.rank-feature td .club-avatar, :root[data-design="ig"] .ranking-table.is-insta tr.rank-feature td.rank-player + td .club-avatar { width:34px; height:34px; }
+  :root[data-design="ig"] .ranking-table.is-insta td.rank-player + td .club-avatar { width:34px; height:34px; }
+  :root[data-design="ig"] .ranking-table td .club-link, :root[data-design="ig"] .ranking-table td:nth-child(2):not(.rank-player) .standings-team, :root[data-design="ig"] .ranking-table tr.rank-feature td .club-link, :root[data-design="ig"] .ranking-table tr.rank-feature td:nth-child(2):not(.rank-player) .standings-team { font-size:20px; letter-spacing:0.04em; }
+  :root[data-design="ig"] .ranking-table td:nth-child(2):not(.rank-player) .standings-team { gap:12px; }
+  :root[data-design="ig"] .ranking-table td:nth-child(2):not(.rank-player) { padding-left:16px; }
+  :root[data-design="ig"] .ranking-table tbody tr td.rank-player, :root[data-design="ig"] .ranking-table tbody tr.rank-feature td.rank-player { font-size:20px; }
+  :root[data-design="ig"] .ranking-table.is-insta .rk-first, :root[data-design="ig"] .ranking-table.is-insta .rk-last, :root[data-design="ig"] .ranking-table.is-insta tr.rank-feature .rk-first, :root[data-design="ig"] .ranking-table.is-insta tr.rank-feature .rk-last { font-size:21px; }
+  :root[data-design="ig"] .ranking-table .rank-pts, :root[data-design="ig"] .ranking-table tr.rank-feature .rank-pts { font-size:23px; }
+  :root[data-design="ig"] .ranking-table td:last-child, :root[data-design="ig"] .ranking-table tr.rank-top td:last-child { padding-right:24px; }
+  :root[data-design="ig"] .ranking-table.is-insta .rk-photo { flex-basis:56px; height:50px; border-radius:6px; }
+  :root[data-design="ig"] .ranking-table.is-insta .rk-photo.is-portrait { height:58px; }
+  :root[data-design="ig"] .ranking-table.is-insta .rk-photo.is-cutout { flex-basis:56px; height:78px; margin:-24px 0 -4px; }
+  :root[data-design="ig"] .ranking-table.is-insta tr:not(.rank-feature) .rk-photo { height:40px; }
+  :root[data-design="ig"] .ranking-table.is-insta tr:not(.rank-feature) .rk-photo.is-portrait { height:50px; }
+  :root[data-design="ig"] .ranking-table.is-insta tr:not(.rank-feature) .rk-photo.is-cutout { height:60px; margin:-14px 0 -4px; }
+  :root[data-design="ig"] .ranking-table.is-insta .rk-photo.is-empty, :root[data-design="ig"] .ranking-table.is-insta tr:not(.rank-feature) .rk-photo.is-empty { height:1px; }
+  :root[data-design="ig"] .ranking-table.is-insta thead th:nth-child(2) { padding-left:56px; }
+  :root[data-design="ig"] .ranking-table.is-insta thead th:nth-child(3):not(:last-child), :root[data-design="ig"] .ranking-table.is-insta td.rank-player + td { width:76px; }
+  :root[data-design="ig"] .ranking-table.is-insta thead th { font-size:13px; }
+  :root[data-design="ig"] .ranking-table.is-insta thead th:first-child { text-align:center; padding:6px 0; }
+  :root[data-design="ig"] .ranking-table.is-insta thead th:nth-child(3):not(:last-child) { font-size:11px; }
+  :root[data-design="ig"] .ranking-table.is-insta tbody tr td.rank-player, :root[data-design="ig"] .ranking-table.is-insta tbody tr.rank-feature td.rank-player { gap:12px; padding-left:6px; }
+  @media (max-width:640px) {
+    :root[data-design="ig"] .ranking-table tbody { gap:5px; }
+    :root[data-design="ig"] .ranking-table tbody tr, :root[data-design="ig"] .ranking-table.is-insta tbody tr { min-height:44px; background-position:36px 0; background-size:calc(100% - 36px) 100%; }
+    :root[data-design="ig"] .ranking-table tbody tr.rank-feature, :root[data-design="ig"] .ranking-table.is-insta tbody tr.rank-feature { min-height:50px; }
+    :root[data-design="ig"] .ranking-table tbody td:first-child, :root[data-design="ig"] .ranking-table.is-insta tbody td:first-child, :root[data-design="ig"] .ranking-table.is-insta thead th:first-child { width:44px; }
+    :root[data-design="ig"] .ranking-table .rank-num, :root[data-design="ig"] .ranking-table .rank-1 .rank-num, :root[data-design="ig"] .ranking-table .rank-2 .rank-num, :root[data-design="ig"] .ranking-table .rank-3 .rank-num { font-size:20px; }
+    :root[data-design="ig"] .ranking-table tr.rank-feature .rank-num { font-size:22px; }
+    :root[data-design="ig"] .ranking-table td.rank-player + td .club-avatar, :root[data-design="ig"] .ranking-table td:nth-child(2):not(.rank-player) .club-avatar, :root[data-design="ig"] .ranking-table.is-insta td.rank-player + td .club-avatar { width:26px; height:26px; }
+    :root[data-design="ig"] .ranking-table tr.rank-feature td .club-avatar, :root[data-design="ig"] .ranking-table.is-insta tr.rank-feature td.rank-player + td .club-avatar { width:28px; height:28px; }
+    :root[data-design="ig"] .ranking-table td .club-link, :root[data-design="ig"] .ranking-table td:nth-child(2):not(.rank-player) .standings-team, :root[data-design="ig"] .ranking-table tr.rank-feature td .club-link, :root[data-design="ig"] .ranking-table tr.rank-feature td:nth-child(2):not(.rank-player) .standings-team { font-size:17px; }
+    :root[data-design="ig"] .ranking-table td:nth-child(2):not(.rank-player) .standings-team { gap:9px; }
+    :root[data-design="ig"] .ranking-table td:nth-child(2):not(.rank-player) { padding-left:10px; }
+    :root[data-design="ig"] .ranking-table.is-insta .rk-first, :root[data-design="ig"] .ranking-table.is-insta .rk-last, :root[data-design="ig"] .ranking-table.is-insta tr.rank-feature .rk-first, :root[data-design="ig"] .ranking-table.is-insta tr.rank-feature .rk-last { font-size:17px; }
+    :root[data-design="ig"] .ranking-table .rank-pts, :root[data-design="ig"] .ranking-table tr.rank-feature .rank-pts, :root[data-design="ig"] .ranking-table.is-insta .rank-pts { font-size:19px; }
+    :root[data-design="ig"] .ranking-table td:last-child, :root[data-design="ig"] .ranking-table tr.rank-top td:last-child { padding-right:14px; }
+    :root[data-design="ig"] .ranking-table.is-insta .rk-photo { flex-basis:38px; height:42px; }
+    :root[data-design="ig"] .ranking-table.is-insta .rk-photo.is-portrait { height:50px; }
+    :root[data-design="ig"] .ranking-table.is-insta tr:not(.rank-feature) .rk-photo { height:34px; }
+    :root[data-design="ig"] .ranking-table.is-insta tr:not(.rank-feature) .rk-photo.is-portrait { height:44px; }
+    :root[data-design="ig"] .ranking-table.is-insta .rk-photo.is-cutout { flex-basis:38px; height:58px; margin:-14px 0 -3px; }
+    :root[data-design="ig"] .ranking-table.is-insta tr:not(.rank-feature) .rk-photo.is-cutout { height:48px; margin:-10px 0 -3px; }
+    :root[data-design="ig"] .ranking-table.is-insta thead th:nth-child(2) { padding-left:44px; }
+    :root[data-design="ig"] .ranking-table.is-insta thead th:nth-child(3):not(:last-child), :root[data-design="ig"] .ranking-table.is-insta td.rank-player + td { width:40px; }
+    :root[data-design="ig"] .ranking-table.is-insta thead th:nth-child(3):not(:last-child) { font-size:0; }
+    :root[data-design="ig"] .ranking-table.is-insta tbody tr td.rank-player, :root[data-design="ig"] .ranking-table.is-insta tbody tr.rank-feature td.rank-player { gap:8px; padding-left:4px; }
+  }
+
   /* Match Day scroll story */
   :root[data-design="ig"] #heroMedia { transform-origin:50% 0; will-change:transform; }
   :root[data-design="ig"] #heroNext { position:relative; z-index:30; }
