@@ -1739,7 +1739,7 @@
   @media (prefers-reduced-motion: reduce) {
     .status-live::before, .live-ticker-dot, .btn-live-dot { animation:none !important; }
   }
-  .rank-pts, .ticker-set, .schedule-set-score, .podium-card-pts, .leader-pts, .podium-pts, .match-score-summary, .schedule-item-time { font-variant-numeric:tabular-nums; }
+  .rank-pts, .rank-num, .ticker-set, .schedule-set-score, .podium-card-pts, .leader-pts, .podium-pts, .match-score-summary, .schedule-item-time { font-variant-numeric:tabular-nums; }
   input:focus-visible, select:focus-visible { outline:2px solid var(--cyan); outline-offset:1px; box-shadow:0 0 0 4px rgba(0,242,255,0.22); }
   .profile-media.is-adjusting:focus-visible { outline:2px solid var(--cyan); outline-offset:4px; }
 
@@ -3678,7 +3678,8 @@
   #rPartnerNote.is-linked { color:#63e6a8; }
   .club-pick-text { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; min-width:0; }
   .club-pick-text small { flex-basis:100%; font-size:12.5px; color:rgba(255,255,255,0.72); }
-  .club-pick-opt.is-blocked { opacity:0.6; }
+  .club-pick-opt.is-blocked { cursor:not-allowed; }
+  .club-pick-opt.is-blocked .standings-team, .club-pick-opt.is-blocked .club-sep, .club-pick-opt.is-blocked input { opacity:0.55; }
   .club-pick-opt.is-blocked small { color:#ffb4a8; }
   .reg-season-why { margin:6px 0 0 18px; font-size:13.5px; line-height:1.5; color:#ffd2ca; }
   #rPartnerInvite { margin-top:10px; }
@@ -7521,7 +7522,11 @@ var CLUBS = [
     if (COUNTRY_EXTRA[name]) return COUNTRY_EXTRA[name][currentLang] || name;
     var code = COUNTRY_CODES[name];
     if (!code || !window.Intl || !Intl.DisplayNames) return name;
-    try { return new Intl.DisplayNames([intlLang()], { type: 'region' }).of(code) || name; } catch (e) { return name; }
+    try {
+      var key = intlLang();
+      if (!countryText.cache || countryText.lang !== key) { countryText.cache = new Intl.DisplayNames([key], { type: 'region' }); countryText.lang = key; }
+      return countryText.cache.of(code) || name;
+    } catch (e) { return name; }
   }
   function parseDeadline(raw) {
     var m = /^\s*([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?/.exec(raw || '');
@@ -20293,7 +20298,7 @@ var CLUBS = [
           '<ul class="reg-season-why">' + o.list.map(function(x) { return x.problem; }).filter(function(v, i, a) { return a.indexOf(v) === i; }).map(function(w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
       } else if (o.differ || o.list.length > ok.length) {
         var pick = before && ok.some(function(x) { return x.value === before.value; }) ? before.value : ok[0].value;
-        html = '<div class="club-pick">' + o.list.map(function(x) {
+        html = '<div class="club-pick" role="radiogroup" aria-labelledby="rClubChoiceLabel">' + o.list.map(function(x) {
           var label = x.own ? line(x.mine) + '<span class="club-sep">/</span>' + line(x.theirs) : line(x.mine);
           var sub = x.own ? uiText('register.clubEachOwn') : uiFormat('register.clubBothFor', { club: clubDisplayName(x.mine) });
           return '<label class="checkbox-row club-pick-opt' + (x.problem ? ' is-blocked' : '') + '"><input type="radio" name="rClubPick" value="' + esc(x.value) + '"' + (x.problem ? ' disabled' : x.value === pick ? ' checked' : '') + '>' +
@@ -20301,7 +20306,7 @@ var CLUBS = [
         }).join('') + '</div><p class="kit-note">' + esc(uiText(t.tier === 100 ? 'register.clubs100or' : 'register.clubsOne')) + '</p>';
       }
       if (seasonRegs === null && o.mine) html += '<p class="kit-note" role="status">' + esc(uiText('register.seasonChecking')) + '</p>';
-      if (html) html = '<label>' + esc(uiText('register.clubLabel')) + '</label>' + html;
+      if (html) html = '<label id="rClubChoiceLabel">' + esc(uiText('register.clubLabel')) + '</label>' + html;
       box.innerHTML = html;
     }
     // Your own home club: shown when the profile has one, otherwise picked right
@@ -20489,7 +20494,7 @@ var CLUBS = [
         var seasonCheck = seasonRegs === null ? seasonLoad : Promise.resolve();
         if (seasonRegs === null) { err.textContent = uiText('register.seasonChecking'); seasonCheck.then(function() { err.textContent = ''; e.target.requestSubmit ? e.target.requestSubmit() : null; }); return; }
         var clash = seasonProblem(findPlayer(currentUser.uid), club) || seasonProblem(findPlayer(partnerUid), partnerClub || club);
-        if (clash) { err.textContent = clash; document.getElementById('rClubChoice').scrollIntoView({ block: 'center' }); return; }
+        if (clash) { err.textContent = clash; var cc = document.getElementById('rClubChoice'); cc.scrollIntoView({ block: 'center' }); var r1 = cc.querySelector('input[name="rClubPick"]:not(:disabled)'); if (r1) r1.focus(); return; }
       }
 
       var options = hasFeeOptions(t) ? chosenOptions(t, firstName + ' ' + lastName, partner) : null;
