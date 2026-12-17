@@ -7446,6 +7446,18 @@ var CLUBS = [
       return esc(b && f.formatRange ? f.formatRange(a, b) : f.format(a));
     } catch (e) { return plain; }
   }
+  // Country of a tournament in the visitor's language ("Sweden" -> "Schweden").
+  // The admin types the English name; unknown names are shown as typed.
+  var COUNTRY_CODES = {"Portugal":"PT","Spain":"ES","Austria":"AT","Österreich":"AT","Sweden":"SE","Norway":"NO","Netherlands":"NL","The Netherlands":"NL","Italy":"IT","Greece":"GR","Germany":"DE","France":"FR","Finland":"FI","Denmark":"DK","Croatia":"HR","Switzerland":"CH","Belgium":"BE","Poland":"PL","Czech Republic":"CZ","Czechia":"CZ","Hungary":"HU","Slovenia":"SI","Slovakia":"SK","Ireland":"IE","United Kingdom":"GB","UK":"GB","Turkey":"TR","Türkiye":"TR","Cyprus":"CY","Malta":"MT","Luxembourg":"LU","Romania":"RO","Bulgaria":"BG","Serbia":"RS","Estonia":"EE","Latvia":"LV","Lithuania":"LT","Iceland":"IS","Brazil":"BR","United Arab Emirates":"AE","UAE":"AE","Israel":"IL","Morocco":"MA","USA":"US","United States":"US","Canada":"CA","Australia":"AU","Spain (Canary Islands)":"ES"};
+  var COUNTRY_EXTRA = { England: {"de":"England","es":"Inglaterra","pt":"Inglaterra","da":"England","sv":"England","fi":"Englanti","it":"Inghilterra","fr":"Angleterre","hr":"Engleska","el":"Αγγλία","tr":"İngiltere","no":"England"} };
+  function countryText(name) {
+    name = String(name || '').trim();
+    if (!name || currentLang === 'en') return name === 'Österreich' ? 'Austria' : name;
+    if (COUNTRY_EXTRA[name]) return COUNTRY_EXTRA[name][currentLang] || name;
+    var code = COUNTRY_CODES[name];
+    if (!code || !window.Intl || !Intl.DisplayNames) return name;
+    try { return new Intl.DisplayNames([intlLang()], { type: 'region' }).of(code) || name; } catch (e) { return name; }
+  }
   function parseDeadline(raw) {
     var m = /^\s*([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?/.exec(raw || '');
     if (m && monthIndex(m[1]) >= 0) return new Date(+m[3], monthIndex(m[1]), +m[2], m[4] ? +m[4] : 23, m[5] ? +m[5] : 59);
@@ -8007,7 +8019,7 @@ var CLUBS = [
       '<span class="hero-next-label">' + esc(uiText(pick.upcoming ? 'landing.nextEvent' : 'landing.lastEvent')) + '</span>' +
       '<span class="tier mono">LoC ' + esc(t.tier) + '</span>' +
       '<h2>' + esc(t.name) + '</h2>' +
-      '<p class="hero-next-meta">' + dateLabelText(t) + ' &nbsp;' + esc(t.city) + ', ' + esc(t.country) + '</p>' +
+      '<p class="hero-next-meta">' + dateLabelText(t) + ' &nbsp;' + esc(t.city) + ', ' + esc(countryText(t.country)) + '</p>' +
       (showCountdown ? '<div class="countdown" id="heroCountdown" role="timer" aria-live="off"></div>' : '') +
       '<button class="btn btn-cyan btn-gradient btn-block" data-route="event/' + esc(t.id) + (pick.upcoming ? '' : '/live') + '">' + esc(uiText(pick.upcoming ? 'landing.details' : 'landing.results')) + '</button>' +
       // Tear-off stub of the ticket look ('ig' design only).
@@ -11076,7 +11088,7 @@ var CLUBS = [
         '<span class="tcard-watermark">' + esc(t.tier) + '</span>' +
         '<div class="tcard-top"><span class="tier mono">LoC ' + t.tier + '</span>' + statusBadge + '</div>' +
         '<h3>' + esc(t.name) + '</h3>' +
-        '<div class="tcard-meta mono"><span>' + dateLabelText(t) + '<span class="tcard-year"> ' + esc(year) + '</span></span><span>' + esc(t.city) + ', ' + esc(t.country) + '</span></div>' +
+        '<div class="tcard-meta mono"><span>' + dateLabelText(t) + '<span class="tcard-year"> ' + esc(year) + '</span></span><span>' + esc(t.city) + ', ' + esc(countryText(t.country)) + '</span></div>' +
         '<div class="tcard-cat">' + esc(divisionsText(t)) + '</div>' +
         countSpan + soon +
         '<span class="tcard-stub" aria-hidden="true"><span class="tcard-stub-loc">LoC</span><span class="tcard-stub-tier">' + esc(t.tier) + '</span><span class="tcard-stub-arrow"></span></span>' +
@@ -13263,7 +13275,7 @@ var CLUBS = [
     };
     return '<section class="glance' + (fan ? ' is-fan' : '') + '" aria-label="' + esc(uiText('detail.glanceHeading')) + '">' +
       cell(uiEdit('detail.whenLabel'), dateLabelText(t, true)) +
-      cell(uiEdit('detail.whereLabel'), esc(t.city), (t.venueName || isAdmin ? '<span class="glance-venue' + (t.venueName ? '' : ' admin-only') + '">' + editTextHtml(t.id, 'venueName', t.venueName || '', t.venueName || 'Add venue', 'venue name') + '</span>' : '') + esc(t.country) +
+      cell(uiEdit('detail.whereLabel'), esc(t.city), (t.venueName || isAdmin ? '<span class="glance-venue' + (t.venueName ? '' : ' admin-only') + '">' + editTextHtml(t.id, 'venueName', t.venueName || '', t.venueName || 'Add venue', 'venue name') + '</span>' : '') + esc(countryText(t.country)) +
         (mapLink ? '<a class="glance-more" href="' + esc(mapLink) + '" target="_blank" rel="noopener">' + esc(uiText('detail.venueOpen')) + ' ↗</a>' : ''), 'glance-where') +
       cell(uiEdit('detail.formatLabel'), uiEdit('detail.formatValue')) +
       (fan ? '' : cell(uiEdit('detail.feeLabel'), editTextHtml(t.id, 'fee', t.fee || '', feeText(t), 'entry fee'), !t.fee ? '' : t.feePer === 'person' ? esc(uiText('detail.perPerson')) : hasFeeOptions(t) ? '' : esc(uiText('detail.perTeam')))) +
@@ -13382,7 +13394,7 @@ var CLUBS = [
     g.textAlign = 'left'; spacing(1); g.fillStyle = '#fff';
     pcFitText(g, (t.name || '').toUpperCase(), lw - 88, 88, '400 {s}px ' + BEBAS); g.fillText((t.name || '').toUpperCase(), lx0, ty + 104);
     spacing(3); g.font = '700 26px ' + GEIST; g.fillStyle = CYAN;
-    g.fillText(((t.dateLabel || '') + ' ' + year + '  ·  ' + (t.city || '') + ', ' + (t.country || '')).toUpperCase(), lx0, ty + 150);
+    g.fillText(((t.dateLabel || '') + ' ' + year + '  ·  ' + (t.city || '') + ', ' + countryText(t.country)).toUpperCase(), lx0, ty + 150);
     g.save(); g.setLineDash([8, 8]); g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(lx0, ty + 186); g.lineTo(sx - 30, ty + 186); g.stroke(); g.restore();
     var dl = parseDeadline(t.deadline);
@@ -13502,7 +13514,7 @@ var CLUBS = [
       '<div class="detail-head">' +
         '<span class="tier mono">LoC ' + t.tier + '</span>' +
         '<h1>' + editTextHtml(t.id, 'name', t.name, t.name, 'tournament name') + '</h1>' +
-        '<div class="detail-meta mono">' + editTextHtml(t.id, 'dateLabel', t.dateLabel, dateLabelText(t, true), 'dates') + ' · ' + esc(t.city) + ', ' + esc(t.country) + '</div>' +
+        '<div class="detail-meta mono">' + editTextHtml(t.id, 'dateLabel', t.dateLabel, dateLabelText(t, true), 'dates') + ' · ' + esc(t.city) + ', ' + esc(countryText(t.country)) + '</div>' +
         '<button type="button" class="tour-share-btn" id="shareTournamentBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>' + esc(uiText('detail.share')) + '</button>' +
       '</div>';
 
